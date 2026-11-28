@@ -1,0 +1,302 @@
+class BolBahiStorage {
+  constructor() {
+    this.dbName = 'BolBahiDB';
+    this.dbVersion = 1;
+    this.db = null;
+    this._lastDeleted = null;
+    this._lastUndoAction = null; // { type: 'delete'|'update', entry, previousEntry }
+    this.isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('online', () => {
+        this.isOnline = true;
+      });
+      window.addEventListener('offline', () => {
+        this.isOnline = false;
+      });
+    }
+  }
+
+  _generateId() {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+      return crypto.randomUUID();
+    }
+    return 'bb-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  }
+
+  _getTodayKey(date = new Date()) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  init() {
+    if (this.db) {
+      return Promise.resolve(this.db);
+    }
+
+    return new Promise((resolve, reject) => {
+      if (typeof indexedDB === 'undefined') {
+        reject(new Error('IndexedDB is not supported in this browser.'));
+        return;
+      }
+
+      const request = indexedDB.open(this.dbName, this.dbVersion);
+
+      request.onupgradeneeded = (event) => {
+        const db = event.target.result;
+
+        if (!db.objectStoreNames.contains('sales')) {
+          const salesStore = db.createObjectStore('sales', { keyPath: 'id' });
+          salesStore.createIndex('timestamp', 'timestamp', { unique: false });
+          salesStore.createIndex('synced', 'synced', { unique: false });
+        }
+
+        if (!db.objectStoreNames.contains('config')) {
+          db.createObjectStore('config', { keyPath: 'key' });
+        }
+
+        if (!db.objectStoreNames.contains('vocabulary')) {
+          db.createObjectStore('vocabulary', { keyPath: 'key' });
+        }
+      };
+
+      request.onsuccess = (event) => {
+        this.db = event.target.result;
+        resolve(this.db);
+      };
+
+      request.onerror = (event) => {
+        reject(event.target.error || new Error('Failed to open BolBahiDB'));
+      };
+    });
+  }
+
+  async _withStore(storeName, mode, operation) {
+    await this.init();
+    return new Promise((resolve, reject) => {
+      const tx = this.db.transaction(storeName, mode);
+      const store = tx.objectStore(storeName);
+      let req;
+      try {
+        req = operation(store, tx);
+      } catch (err) {
+        reject(err);
+        return;
+      }
+
+      if (req && typeof req === 'object' && 'onsuccess' in req) {
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      } else {
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      }
+    });
+  }
+
+  async saveSale(entry) {
+    const nowIso = new Date().toISOString();
+    const sale = {
+      id: entry.id || this._generateId(),
+      serialNo: Number(entry.serialNo) || 1,
+      timestamp: entry.timestamp || nowIso,
+      item: String(entry.item || '').trim(),
+      quantity: Number(entry.quantity) || 0,
+      pricePerUnit: Number(entry.pricePerUnit) || 0,
+      total: Number(entry.total) || 0,
+      customer: String(entry.customer || 'Walk-in').trim(),
+      paymentStatus: entry.paymentStatus === 'pending' ? 'pending' : 'paid',
+      soldBy: String(entry.soldBy || 'Salesperson').trim(),
+      narration: String(entry.narration || '').trim(),
+      edited: Boolean(entry.edited),
+      synced: typeof entry.synced === 'boolean' ? entry.synced : Boolean(this.isOnline)
+    };
+
+    await this._withStore('sales', 'readwrite', (store) => store.put(sale));
+    return sale;
+  }
+
+  async getAllSales() {
+    const all = await this._withStore('sales', 'readonly', (store) => store.getAll());
+    return Array.isArray(all) ? all : [];
+  }
+
+  async getTodaySales() {
+    const all = await this.getAllSales();
+    const todayKey = this._getTodayKey();
+    const today = all.filter((s) => {
+      if (!s || !s.timestamp) return false;
+      const dt = new Date(s.timestamp);
+      if (Number.isNaN(dt.getTime())) return false;
+      return this._getTodayKey(dt) === todayKey;
+    });
+    today.sort((a, b) => (Number(a.serialNo) || 0) - (Number(b.serialNo) || 0));
+    return today;
+  }
+
+  async getSaleById(id) {
+    if (!id) return null;
+    const item = await this._withStore('sales', 'readonly', (store) => store.get(id));
+    return item || null;
+  }
+
+  async updateSale(id, changes) {
+    const existing = await this.getSaleById(id);
+    if (!existing) {
+      return null;
+    }
+
+    const previousSnapshot = { ...existing };
+    const updated = {
+      ...existing,
+      ...changes,
+      id: existing.id,
+      edited: changes && typeof changes.edited === 'boolean' ? changes.edited : true,
+      synced: this.isOnline ? Boolean(changes && typeof changes.synced === 'boolean' ? changes.synced : existing.synced) : false
+    };
+
+    if (changes && ('quantity' in changes || 'pricePerUnit' in changes) && !('total' in changes)) {
+      updated.total = (Number(updated.quantity) || 0) * (Number(updated.pricePerUnit) || 0);
+    }
+
+    this._lastUndoAction = {
+      type: 'update',
+      entry: updated,
+      previousEntry: previousSnapshot
+    };
+
+    await this._withStore('sales', 'readwrite', (store) => store.put(updated));
+    return updated;
+  }
+
+  async deleteSale(id) {
+    const existing = await this.getSaleById(id);
+    if (!existing) {
+      return null;
+    }
+
+    this._lastDeleted = { ...existing };
+    this._lastUndoAction = {
+      type: 'delete',
+      entry: { ...existing },
+      previousEntry: { ...existing }
+    };
+
+    await this._withStore('sales', 'readwrite', (store) => store.delete(id));
+    return existing;
+  }
+
+  getDeletedSale() {
+    return this._lastDeleted;
+  }
+
+  getLastUndoAction() {
+    return this._lastUndoAction;
+  }
+
+  async undoLastAction() {
+    const action = this._lastUndoAction;
+    if (!action || !action.previousEntry) {
+      return null;
+    }
+
+    const restored = { ...action.previousEntry };
+    await this._withStore('sales', 'readwrite', (store) => store.put(restored));
+    if (action.type === 'delete') {
+      this._lastDeleted = null;
+    }
+    this._lastUndoAction = null;
+    return restored;
+  }
+
+  async saveUser(user) {
+    const record = { key: 'user', value: user || null };
+    await this._withStore('config', 'readwrite', (store) => store.put(record));
+    return user;
+  }
+
+  async getUser() {
+    const record = await this._withStore('config', 'readonly', (store) => store.get('user'));
+    return record ? record.value : null;
+  }
+
+  async clearUser() {
+    await this._withStore('config', 'readwrite', (store) => store.delete('user'));
+  }
+
+  async saveOwnerConfig(config) {
+    const record = { key: 'ownerConfig', value: config || null };
+    await this._withStore('config', 'readwrite', (store) => store.put(record));
+    return config;
+  }
+
+  async getOwnerConfig() {
+    const record = await this._withStore('config', 'readonly', (store) => store.get('ownerConfig'));
+    return record ? record.value : null;
+  }
+
+  async saveVocabulary(vocab) {
+    const clean = {
+      items: Array.isArray(vocab && vocab.items) ? [...new Set(vocab.items.filter(Boolean))] : [],
+      customers: Array.isArray(vocab && vocab.customers) ? [...new Set(vocab.customers.filter(Boolean))] : []
+    };
+    await this._withStore('vocabulary', 'readwrite', (store) =>
+      store.put({ key: 'businessVocab', value: clean })
+    );
+    return clean;
+  }
+
+  async getVocabulary() {
+    const record = await this._withStore('vocabulary', 'readonly', (store) =>
+      store.get('businessVocab')
+    );
+    if (record && record.value) {
+      return {
+        items: Array.isArray(record.value.items) ? record.value.items : [],
+        customers: Array.isArray(record.value.customers) ? record.value.customers : []
+      };
+    }
+    return {
+      items: ['Inverter Stand', 'Battery', 'Solar Panel', 'Ceiling Fan', 'Table Lamp', 'Stabilizer'],
+      customers: ['Nirmal Furniture', 'Rahim Stores', 'Gupta Electronics', 'Modern Electricals']
+    };
+  }
+
+  async clearDay() {
+    const today = await this.getTodaySales();
+    for (const sale of today) {
+      await this._withStore('sales', 'readwrite', (store) => store.delete(sale.id));
+    }
+  }
+
+  async getUnsyncedSales() {
+    const all = await this.getAllSales();
+    return all.filter((s) => s && s.synced === false);
+  }
+
+  async markSynced(ids) {
+    if (!Array.isArray(ids) || ids.length === 0) {
+      return 0;
+    }
+    let count = 0;
+    for (const id of ids) {
+      const sale = await this.getSaleById(id);
+      if (sale) {
+        sale.synced = true;
+        await this._withStore('sales', 'readwrite', (store) => store.put(sale));
+        count++;
+      }
+    }
+    return count;
+  }
+}
+
+if (typeof window !== 'undefined') {
+  window.BolBahiStorage = BolBahiStorage;
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = BolBahiStorage;
+}

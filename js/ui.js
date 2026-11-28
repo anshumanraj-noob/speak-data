@@ -1,0 +1,1479 @@
+class BolBahiUI {
+  constructor(options = {}) {
+    this.speech = options.speech || null;
+    this._toastTimer = null;
+    this._hasUndoableAction = false;
+    this._lastSales = [];
+    this._lastCallbacks = {};
+    this._stylesInjected = false;
+    this._activeRecognition = null;
+
+    this._initWhenReady();
+  }
+
+  _initWhenReady() {
+    if (typeof document === 'undefined') {
+      return;
+    }
+
+    const setup = () => {
+      this._injectStyles();
+      this._bindNavigation();
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', setup, { once: true });
+    } else {
+      setup();
+    }
+  }
+
+  _injectStyles() {
+    if (this._stylesInjected || !document.head) {
+      return;
+    }
+    if (document.getElementById('bolbahi-ui-styles')) {
+      this._stylesInjected = true;
+      return;
+    }
+
+    const style = document.createElement('style');
+    style.id = 'bolbahi-ui-styles';
+    style.textContent = `
+      .bb-hidden {
+        display: none !important;
+      }
+      .bb-card {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+        max-width: 480px;
+        margin: 16px auto;
+        font-family: system-ui, -apple-system, sans-serif;
+        color: #0f172a;
+      }
+      .bb-title {
+        font-size: 26px;
+        font-weight: 700;
+        margin: 0 0 6px 0;
+        color: #0f172a;
+      }
+      .bb-subtitle {
+        font-size: 16px;
+        color: #475569;
+        margin: 0 0 20px 0;
+      }
+      .bb-form-group {
+        margin-bottom: 18px;
+      }
+      .bb-label {
+        display: block;
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #1e293b;
+      }
+      .bb-input {
+        width: 100%;
+        min-height: 56px;
+        padding: 12px 14px;
+        font-size: 20px;
+        border: 2px solid #cbd5e1;
+        border-radius: 12px;
+        box-sizing: border-box;
+        background: #f8fafc;
+        color: #0f172a;
+      }
+      .bb-input:focus {
+        outline: none;
+        border-color: #2563eb;
+        background: #ffffff;
+      }
+      .bb-error-text {
+        color: #dc2626;
+        font-size: 15px;
+        font-weight: 600;
+        margin-top: 8px;
+        min-height: 20px;
+      }
+      .bb-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 64px;
+        min-width: 64px;
+        padding: 12px 20px;
+        font-size: 19px;
+        font-weight: 700;
+        border: none;
+        border-radius: 14px;
+        cursor: pointer;
+        touch-action: manipulation;
+        transition: transform 0.1s ease, opacity 0.15s ease;
+      }
+      .bb-btn:active {
+        transform: scale(0.98);
+      }
+      .bb-btn-full {
+        width: 100%;
+      }
+      .bb-btn-sm {
+        min-height: 48px;
+        min-width: 48px;
+        padding: 8px 14px;
+        font-size: 15px;
+        border-radius: 10px;
+      }
+      .bb-btn-primary {
+        background: #2563eb;
+        color: #ffffff;
+      }
+      .bb-btn-success {
+        background: #16a34a;
+        color: #ffffff;
+      }
+      .bb-btn-warning {
+        background: #ea580c;
+        color: #ffffff;
+      }
+      .bb-btn-danger {
+        background: #dc2626;
+        color: #ffffff;
+      }
+      .bb-btn-secondary {
+        background: #e2e8f0;
+        color: #0f172a;
+      }
+      .bb-radio-group {
+        display: flex;
+        gap: 12px;
+      }
+      .bb-radio-card {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 60px;
+        padding: 10px 14px;
+        border: 2px solid #cbd5e1;
+        border-radius: 12px;
+        font-size: 18px;
+        font-weight: 600;
+        cursor: pointer;
+        background: #f8fafc;
+      }
+      .bb-radio-card input[type="radio"] {
+        width: 22px;
+        height: 22px;
+      }
+      .bb-radio-card.selected {
+        border-color: #2563eb;
+        background: #eff6ff;
+        color: #1d4ed8;
+      }
+      #confirmation-card.bb-confirm-sheet {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 900;
+        background: #ffffff;
+        border-top-left-radius: 22px;
+        border-top-right-radius: 22px;
+        box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.2);
+        padding: 22px 18px 26px 18px;
+        max-width: 560px;
+        margin: 0 auto;
+        transform: translateY(100%);
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #confirmation-card.bb-confirm-sheet.bb-open {
+        transform: translateY(0);
+      }
+      .bb-confirm-summary {
+        font-size: 21px;
+        line-height: 1.45;
+        font-weight: 600;
+        color: #0f172a;
+        margin: 0 0 14px 0;
+      }
+      .bb-field-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+      .bb-chip-btn {
+        min-height: 48px;
+        padding: 6px 14px;
+        font-size: 15px;
+        font-weight: 600;
+        border-radius: 999px;
+        border: 1px solid #cbd5e1;
+        background: #f1f5f9;
+        color: #334155;
+        cursor: pointer;
+      }
+      .bb-confirm-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      #toast.bb-toast {
+        position: fixed;
+        top: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 1200;
+        min-width: 240px;
+        max-width: calc(100vw - 32px);
+        padding: 14px 20px;
+        border-radius: 12px;
+        color: #ffffff;
+        font-size: 17px;
+        font-weight: 600;
+        text-align: center;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.22);
+      }
+      #toast.bb-toast-success { background: #16a34a; }
+      #toast.bb-toast-error { background: #dc2626; }
+      #toast.bb-toast-info { background: #2563eb; }
+      #toast.bb-toast-offline { background: #ea580c; }
+      .bb-empty-state {
+        text-align: center;
+        padding: 32px 16px;
+        font-size: 18px;
+        color: #64748b;
+        font-weight: 500;
+      }
+      .bb-sale-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 16px;
+        margin-bottom: 10px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+      }
+      .bb-sale-main {
+        flex: 1;
+        min-width: 0;
+      }
+      .bb-sale-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 4px;
+      }
+      .bb-sale-meta {
+        font-size: 15px;
+        color: #475569;
+      }
+      .bb-sale-right {
+        text-align: right;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 6px;
+      }
+      .bb-sale-total {
+        font-size: 19px;
+        font-weight: 700;
+        color: #0f172a;
+      }
+      .bb-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: capitalize;
+      }
+      .bb-badge-paid {
+        background: #dcfce7;
+        color: #166534;
+      }
+      .bb-badge-pending {
+        background: #ffedd5;
+        color: #9a3412;
+      }
+      .bb-badge-edited {
+        background: #dbeafe;
+        color: #1e40af;
+        margin-left: 6px;
+      }
+      .bb-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        max-height: 62vh;
+        overflow-y: auto;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        background: #ffffff;
+      }
+      .bb-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 16px;
+        min-width: 720px;
+      }
+      .bb-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: #f1f5f9;
+        color: #0f172a;
+        font-weight: 700;
+        text-align: left;
+        padding: 14px 12px;
+        border-bottom: 2px solid #cbd5e1;
+        white-space: nowrap;
+      }
+      .bb-table tbody td {
+        padding: 10px 12px;
+        border-bottom: 1px solid #e2e8f0;
+        vertical-align: middle;
+      }
+      .bb-table tfoot td {
+        position: sticky;
+        bottom: 0;
+        background: #f8fafc;
+        font-weight: 700;
+        font-size: 18px;
+        padding: 14px 12px;
+        border-top: 2px solid #94a3b8;
+      }
+      .bb-editable-btn {
+        min-height: 48px;
+        min-width: 56px;
+        padding: 6px 10px;
+        font-size: 16px;
+        font-weight: 600;
+        border: 1px dashed #94a3b8;
+        border-radius: 8px;
+        background: #f8fafc;
+        color: #0f172a;
+        cursor: pointer;
+        text-align: left;
+      }
+      .bb-cell-input {
+        width: 96px;
+        min-height: 48px;
+        padding: 6px 8px;
+        font-size: 17px;
+        font-weight: 600;
+        border: 2px solid #2563eb;
+        border-radius: 8px;
+        box-sizing: border-box;
+      }
+      .bb-undo-bar {
+        position: fixed;
+        left: 16px;
+        right: 16px;
+        bottom: 18px;
+        z-index: 950;
+        max-width: 520px;
+        margin: 0 auto;
+        background: #0f172a;
+        color: #ffffff;
+        padding: 12px 16px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.3);
+      }
+      .bb-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 1100;
+        background: rgba(15, 23, 42, 0.6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      .bb-modal-box {
+        width: 100%;
+        max-width: 440px;
+        background: #ffffff;
+        border-radius: 18px;
+        padding: 22px;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
+      }
+      .bb-modal-title {
+        font-size: 21px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 16px 0;
+      }
+      .bb-modal-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 16px;
+      }
+      .bb-modal-actions > * {
+        flex: 1;
+      }
+      .bb-input-row {
+        display: flex;
+        gap: 10px;
+        align-items: stretch;
+      }
+      .bb-input-row .bb-input {
+        flex: 1;
+      }
+    `;
+    document.head.appendChild(style);
+    this._stylesInjected = true;
+  }
+
+  _bindNavigation() {
+    const navMic = document.getElementById('nav-mic');
+    const navEdit = document.getElementById('nav-edit');
+
+    if (navMic && !navMic.dataset.bbBound) {
+      navMic.dataset.bbBound = 'true';
+      navMic.addEventListener('click', () => {
+        this.showScreen('mic-view');
+      });
+    }
+
+    if (navEdit && !navEdit.dataset.bbBound) {
+      navEdit.dataset.bbBound = 'true';
+      navEdit.addEventListener('click', () => {
+        this.showScreen('edit-view');
+      });
+    }
+  }
+
+  _normalizeId(id) {
+    return String(id || '').replace(/^#/, '');
+  }
+
+  _getEl(id) {
+    if (typeof document === 'undefined') {
+      return null;
+    }
+    return document.getElementById(this._normalizeId(id));
+  }
+
+  _escapeHtml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  formatNumber(value) {
+    const num = Number(value);
+    if (!Number.isFinite(num)) {
+      return '0';
+    }
+    const negative = num < 0;
+    const abs = Math.abs(num);
+    const rounded = Math.round(abs * 100) / 100;
+    const parts = String(rounded).split('.');
+    let intPart = parts[0];
+    const decPart = parts[1];
+
+    if (intPart.length > 3) {
+      const lastThree = intPart.slice(-3);
+      const rest = intPart.slice(0, -3);
+      const formattedRest = rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',');
+      intPart = formattedRest + ',' + lastThree;
+    }
+
+    const result = decPart ? `${intPart}.${decPart}` : intPart;
+    return negative ? `-${result}` : result;
+  }
+
+  formatCurrency(value) {
+    const num = Number(value);
+    if (!Number.isFinite(num)) {
+      return '₹0';
+    }
+    if (num < 0) {
+      return `-₹${this.formatNumber(Math.abs(num))}`;
+    }
+    return `₹${this.formatNumber(num)}`;
+  }
+
+  _hideElement(el) {
+    if (!el) {
+      return;
+    }
+    el.style.display = 'none';
+    el.classList.remove('active');
+    el.classList.add('bb-hidden', 'hidden');
+    el.setAttribute('aria-hidden', 'true');
+  }
+
+  _showElement(el, displayMode = 'block') {
+    if (!el) {
+      return;
+    }
+    el.classList.remove('bb-hidden', 'hidden');
+    el.classList.add('active');
+    el.removeAttribute('hidden');
+    el.setAttribute('aria-hidden', 'false');
+    el.style.display = displayMode;
+  }
+
+  hideAllScreens() {
+    const screens = ['login-screen', 'setup-screen', 'app-screen'];
+    screens.forEach((id) => {
+      this._hideElement(this._getEl(id));
+    });
+  }
+
+  showScreen(screenId) {
+    const id = this._normalizeId(screenId);
+    if (id === 'mic-view' || id === 'edit-view') {
+      const appScreen = this._getEl('app-screen');
+      const micView = this._getEl('mic-view');
+      const editView = this._getEl('edit-view');
+      const navMic = this._getEl('nav-mic');
+      const navEdit = this._getEl('nav-edit');
+
+      this.hideAllScreens();
+      this._showElement(appScreen);
+
+      if (id === 'mic-view') {
+        this._showElement(micView);
+        this._hideElement(editView);
+        if (navMic) navMic.classList.add('active');
+        if (navEdit) navEdit.classList.remove('active');
+      } else {
+        this._hideElement(micView);
+        this._showElement(editView);
+        if (navMic) navMic.classList.remove('active');
+        if (navEdit) navEdit.classList.add('active');
+      }
+      return;
+    }
+
+    this.hideAllScreens();
+    this._showElement(this._getEl(id));
+  }
+
+  showLoginScreen(onLogin) {
+    this._injectStyles();
+    this.showScreen('login-screen');
+    const container = this._getEl('login-screen');
+    if (!container) {
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="bb-card">
+        <h1 class="bb-title">BolBahi</h1>
+        <p class="bb-subtitle">Login with your phone number and 4-digit PIN.</p>
+        <form id="bb-login-form" novalidate>
+          <div class="bb-form-group">
+            <label class="bb-label" for="bb-login-name">Your Name (optional)</label>
+            <input
+              id="bb-login-name"
+              class="bb-input"
+              type="text"
+              placeholder="Enter your name"
+              autocomplete="name"
+            />
+          </div>
+          <div class="bb-form-group">
+            <label class="bb-label" for="bb-login-phone">Phone Number</label>
+            <input
+              id="bb-login-phone"
+              class="bb-input"
+              type="tel"
+              inputmode="tel"
+              placeholder="10-digit phone number"
+              autocomplete="tel"
+              required
+            />
+          </div>
+          <div class="bb-form-group">
+            <label class="bb-label" for="bb-login-pin">4-Digit PIN</label>
+            <input
+              id="bb-login-pin"
+              class="bb-input"
+              type="number"
+              pattern="[0-9]*"
+              maxlength="4"
+              inputmode="numeric"
+              placeholder="4 digits"
+              required
+            />
+          </div>
+          <div id="bb-login-error" class="bb-error-text" role="alert"></div>
+          <button type="submit" class="bb-btn bb-btn-primary bb-btn-full">Login</button>
+        </form>
+      </div>
+    `;
+
+    const form = container.querySelector('#bb-login-form');
+    const nameInput = container.querySelector('#bb-login-name');
+    const phoneInput = container.querySelector('#bb-login-phone');
+    const pinInput = container.querySelector('#bb-login-pin');
+    const errorEl = container.querySelector('#bb-login-error');
+
+    pinInput.addEventListener('input', () => {
+      const digitsOnly = String(pinInput.value || '').replace(/\D/g, '').slice(0, 4);
+      if (pinInput.value !== digitsOnly) {
+        pinInput.value = digitsOnly;
+      }
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      errorEl.textContent = '';
+
+      const name = nameInput.value.trim();
+      const rawPhone = phoneInput.value.trim();
+      const phoneDigits = rawPhone.replace(/\D/g, '');
+      const pin = String(pinInput.value || '').trim();
+
+      if (phoneDigits.length < 10) {
+        errorEl.textContent = 'Please enter a valid 10-digit phone number.';
+        phoneInput.focus();
+        return;
+      }
+
+      if (!/^\d{4}$/.test(pin)) {
+        errorEl.textContent = 'Please enter a 4-digit PIN.';
+        pinInput.focus();
+        return;
+      }
+
+      if (typeof onLogin === 'function') {
+        onLogin({
+          name,
+          phone: rawPhone,
+          pin
+        });
+      }
+    });
+  }
+
+  showSetupScreen(onSave) {
+    this._injectStyles();
+    this.showScreen('setup-screen');
+    const container = this._getEl('setup-screen');
+    if (!container) {
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="bb-card">
+        <h1 class="bb-title">Owner Report Setup</h1>
+        <p class="bb-subtitle">Choose where to send your daily sales report.</p>
+        <form id="bb-setup-form" novalidate>
+          <div class="bb-form-group">
+            <span class="bb-label">Send Report By</span>
+            <div class="bb-radio-group">
+              <label class="bb-radio-card selected" id="bb-channel-email-label">
+                <input type="radio" name="bb-report-channel" value="email" checked />
+                <span>Email</span>
+              </label>
+              <label class="bb-radio-card" id="bb-channel-whatsapp-label">
+                <input type="radio" name="bb-report-channel" value="whatsapp" />
+                <span>WhatsApp</span>
+              </label>
+            </div>
+          </div>
+          <div class="bb-form-group">
+            <label class="bb-label" id="bb-contact-label" for="bb-contact-input">Owner Email</label>
+            <input
+              id="bb-contact-input"
+              class="bb-input"
+              type="email"
+              placeholder="owner@example.com"
+              required
+            />
+          </div>
+          <div class="bb-form-group">
+            <label class="bb-label" for="bb-report-time">Daily Report Time</label>
+            <input
+              id="bb-report-time"
+              class="bb-input"
+              type="time"
+              value="21:00"
+              required
+            />
+          </div>
+          <div id="bb-setup-error" class="bb-error-text" role="alert"></div>
+          <button type="submit" class="bb-btn bb-btn-success bb-btn-full">Save Setup</button>
+        </form>
+      </div>
+    `;
+
+    const form = container.querySelector('#bb-setup-form');
+    const radios = container.querySelectorAll('input[name="bb-report-channel"]');
+    const emailCard = container.querySelector('#bb-channel-email-label');
+    const whatsappCard = container.querySelector('#bb-channel-whatsapp-label');
+    const contactLabel = container.querySelector('#bb-contact-label');
+    const contactInput = container.querySelector('#bb-contact-input');
+    const timeInput = container.querySelector('#bb-report-time');
+    const errorEl = container.querySelector('#bb-setup-error');
+
+    const getChannel = () => {
+      const checked = container.querySelector('input[name="bb-report-channel"]:checked');
+      return checked ? checked.value : 'email';
+    };
+
+    const updateChannelUI = () => {
+      const channel = getChannel();
+      errorEl.textContent = '';
+      if (channel === 'whatsapp') {
+        emailCard.classList.remove('selected');
+        whatsappCard.classList.add('selected');
+        contactLabel.textContent = 'Owner WhatsApp Number';
+        contactInput.type = 'tel';
+        contactInput.placeholder = '10-digit WhatsApp number';
+      } else {
+        whatsappCard.classList.remove('selected');
+        emailCard.classList.add('selected');
+        contactLabel.textContent = 'Owner Email';
+        contactInput.type = 'email';
+        contactInput.placeholder = 'owner@example.com';
+      }
+    };
+
+    radios.forEach((radio) => {
+      radio.addEventListener('change', updateChannelUI);
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      errorEl.textContent = '';
+
+      const channel = getChannel();
+      const contact = contactInput.value.trim();
+      const reportTime = timeInput.value.trim();
+
+      if (channel === 'email') {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) {
+          errorEl.textContent = 'Please enter a valid email address.';
+          contactInput.focus();
+          return;
+        }
+      } else {
+        const digits = contact.replace(/\D/g, '');
+        if (digits.length < 10) {
+          errorEl.textContent = 'Please enter a valid 10-digit WhatsApp number.';
+          contactInput.focus();
+          return;
+        }
+      }
+
+      if (!reportTime) {
+        errorEl.textContent = 'Please pick a daily report time.';
+        timeInput.focus();
+        return;
+      }
+
+      if (typeof onSave === 'function') {
+        onSave({
+          email: channel === 'email' ? contact : '',
+          whatsapp: channel === 'whatsapp' ? contact : '',
+          reportTime
+        });
+      }
+    });
+  }
+
+  showConfirmation(parsedSale, onConfirm, onEdit) {
+    this._injectStyles();
+    const card = this._getEl('confirmation-card');
+    if (!card) {
+      return;
+    }
+
+    const sale = parsedSale || {};
+    const qty = sale.quantity ?? 1;
+    const item = sale.item || 'Item';
+    const price = sale.pricePerUnit ?? 0;
+    const total = sale.total ?? (Number(qty) * Number(price) || 0);
+    const customer = sale.customer || 'Walk-in customer';
+    const status = sale.paymentStatus || 'paid';
+
+    const summaryText =
+      `${qty} ${item}, ${this.formatCurrency(price)} each, ` +
+      `total ${this.formatCurrency(total)}, to ${customer}, payment ${status}. Save?`;
+    const transcriptText = sale.narration || sale.transcript || '';
+
+    card.className = 'bb-confirm-sheet';
+    card.innerHTML = `
+      ${transcriptText ? `<div class="bb-confirm-transcript" style="font-size:14px; color:#475569; background:#F1F5F9; padding:8px 12px; border-radius:10px; margin-bottom:10px;"><strong>Heard:</strong> "${this._escapeHtml(transcriptText)}"</div>` : ''}
+      <p class="bb-confirm-summary">${this._escapeHtml(summaryText)}</p>
+      <div class="bb-field-chips">
+        <button type="button" class="bb-chip-btn" data-field="item">Edit Item</button>
+        <button type="button" class="bb-chip-btn" data-field="quantity">Edit Qty</button>
+        <button type="button" class="bb-chip-btn" data-field="pricePerUnit">Edit Price</button>
+        <button type="button" class="bb-chip-btn" data-field="customer">Edit Customer</button>
+        <button type="button" class="bb-chip-btn" data-field="paymentStatus">Edit Payment</button>
+      </div>
+      <div class="bb-confirm-actions">
+        <button type="button" id="bb-confirm-save-btn" class="bb-btn bb-btn-success">✓ Save</button>
+        <button type="button" id="bb-confirm-edit-btn" class="bb-btn bb-btn-warning">✎ Edit</button>
+      </div>
+    `;
+
+    const closeCard = () => {
+      card.classList.remove('bb-open');
+      this._hideElement(card);
+    };
+
+    const saveBtn = card.querySelector('#bb-confirm-save-btn');
+    const editBtn = card.querySelector('#bb-confirm-edit-btn');
+    const chipBtns = card.querySelectorAll('.bb-chip-btn');
+
+    saveBtn.addEventListener('click', () => {
+      closeCard();
+      if (typeof onConfirm === 'function') {
+        onConfirm();
+      }
+    });
+
+    editBtn.addEventListener('click', () => {
+      closeCard();
+      if (typeof onEdit === 'function') {
+        onEdit();
+      }
+    });
+
+    chipBtns.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const field = chip.getAttribute('data-field');
+        closeCard();
+        if (typeof onEdit === 'function') {
+          onEdit(field);
+        }
+      });
+    });
+
+    this._showElement(card, 'block');
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => {
+        card.classList.add('bb-open');
+      });
+    } else {
+      card.classList.add('bb-open');
+    }
+  }
+
+  showToast(message, type = 'info') {
+    this._injectStyles();
+    const toast = this._getEl('toast');
+    if (!toast) {
+      return;
+    }
+
+    const allowedTypes = ['success', 'error', 'info', 'offline'];
+    const toastType = allowedTypes.includes(type) ? type : 'info';
+
+    if (this._toastTimer) {
+      clearTimeout(this._toastTimer);
+      this._toastTimer = null;
+    }
+
+    toast.textContent = String(message ?? '');
+    toast.className = `bb-toast bb-toast-${toastType}`;
+    toast.setAttribute('role', 'status');
+    this._showElement(toast, 'block');
+
+    const duration = toastType === 'error' || toastType === 'offline' ? 4000 : 3000;
+    this._toastTimer = setTimeout(() => {
+      this._hideElement(toast);
+      this._toastTimer = null;
+    }, duration);
+  }
+
+  updateSalesList(sales) {
+    this._injectStyles();
+    const listEl = this._getEl('sales-list');
+    if (!listEl) {
+      return;
+    }
+
+    if (!Array.isArray(sales) || sales.length === 0) {
+      listEl.innerHTML = '<div class="bb-empty-state">No sales yet</div>';
+      return;
+    }
+
+    const sorted = [...sales].sort((a, b) => {
+      const timeA = a && a.timestamp ? Date.parse(a.timestamp) : NaN;
+      const timeB = b && b.timestamp ? Date.parse(b.timestamp) : NaN;
+      if (!Number.isNaN(timeA) && !Number.isNaN(timeB) && timeA !== timeB) {
+        return timeB - timeA;
+      }
+      return (Number(b && b.serialNo) || 0) - (Number(a && a.serialNo) || 0);
+    });
+
+    listEl.innerHTML = sorted
+      .map((entry, index) => {
+        const serial = entry.serialNo ?? (sorted.length - index);
+        const item = this._escapeHtml(entry.item || 'Item');
+        const qty = this.formatNumber(entry.quantity ?? 0);
+        const total = this.formatCurrency(entry.total ?? 0);
+        const customer = this._escapeHtml(entry.customer || 'Walk-in');
+        const status = entry.paymentStatus === 'pending' ? 'pending' : 'paid';
+        const statusLabel = status === 'pending' ? 'Pending' : 'Paid';
+        const editedBadge = entry.edited ? '<span class="bb-badge bb-badge-edited">edited</span>' : '';
+
+        return `
+          <div class="bb-sale-row" data-id="${this._escapeHtml(entry.id || '')}">
+            <div class="bb-sale-main">
+              <div class="bb-sale-title">#${this._escapeHtml(serial)} · ${item}${editedBadge}</div>
+              <div class="bb-sale-meta">Qty: ${qty} · Customer: ${customer}</div>
+            </div>
+            <div class="bb-sale-right">
+              <div class="bb-sale-total">${total}</div>
+              <span class="bb-badge bb-badge-${status}">${statusLabel}</span>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+  }
+
+  updateGrandTotal(total) {
+    const el = this._getEl('grand-total');
+    if (!el) {
+      return;
+    }
+    el.textContent = this.formatCurrency(total ?? 0);
+  }
+
+  showWaveform(canvas, analyserData) {
+    const target = canvas || this._getEl('waveform-canvas');
+    if (!target || typeof target.getContext !== 'function') {
+      return;
+    }
+
+    const ctx = target.getContext('2d');
+    if (!ctx) {
+      return;
+    }
+
+    const width = target.width || target.clientWidth || 300;
+    const height = target.height || target.clientHeight || 80;
+    if (target.width === 0) {
+      target.width = width;
+    }
+    if (target.height === 0) {
+      target.height = height;
+    }
+
+    ctx.clearRect(0, 0, width, height);
+
+    if (!analyserData || !analyserData.length) {
+      return;
+    }
+
+    const gradient = ctx.createLinearGradient(0, 0, width, 0);
+    gradient.addColorStop(0, '#2563eb');
+    gradient.addColorStop(0.5, '#0ea5e9');
+    gradient.addColorStop(1, '#16a34a');
+    ctx.fillStyle = gradient;
+
+    const barCount = Math.min(40, Math.max(12, Math.floor(width / 10)));
+    const gap = 3;
+    const barWidth = Math.max(2, (width - gap * (barCount - 1)) / barCount);
+    const isFloat = typeof Float32Array !== 'undefined' && analyserData instanceof Float32Array;
+    const step = Math.max(1, Math.floor(analyserData.length / barCount));
+
+    for (let i = 0; i < barCount; i++) {
+      const sampleIndex = Math.min(analyserData.length - 1, i * step);
+      const raw = analyserData[sampleIndex];
+      let normalized = isFloat ? Math.abs(raw) : Number(raw) / 255;
+      if (!Number.isFinite(normalized)) {
+        normalized = 0;
+      }
+      normalized = Math.max(0, Math.min(1, normalized));
+
+      const barHeight = Math.max(4, normalized * (height - 8));
+      const x = i * (barWidth + gap);
+      const y = (height - barHeight) / 2;
+
+      if (typeof ctx.roundRect === 'function') {
+        ctx.beginPath();
+        ctx.roundRect(x, y, barWidth, barHeight, Math.min(4, barWidth / 2));
+        ctx.fill();
+      } else {
+        ctx.fillRect(x, y, barWidth, barHeight);
+      }
+    }
+  }
+
+  _showDeleteConfirmModal(entry, onConfirmDelete) {
+    const existing = document.getElementById('bb-delete-confirm-modal');
+    if (existing) {
+      existing.remove();
+    }
+
+    const modal = document.createElement('div');
+    modal.id = 'bb-delete-confirm-modal';
+    modal.className = 'bb-modal-backdrop';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+
+    const serial = this._escapeHtml(entry.serialNo ?? '');
+    const item = this._escapeHtml(entry.item || 'this sale');
+    const total = this.formatCurrency(entry.total ?? 0);
+
+    modal.innerHTML = `
+      <div class="bb-modal-box">
+        <h2 class="bb-modal-title">Delete Sale?</h2>
+        <p style="font-size:18px; color:#334155; margin:0 0 18px 0;">
+          Delete #${serial} (${item}, ${total})?
+        </p>
+        <div class="bb-modal-actions">
+          <button type="button" id="bb-del-cancel" class="bb-btn bb-btn-secondary">Cancel</button>
+          <button type="button" id="bb-del-confirm" class="bb-btn bb-btn-danger">Delete</button>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    const cancelBtn = modal.querySelector('#bb-del-cancel');
+    const confirmBtn = modal.querySelector('#bb-del-confirm');
+
+    const close = () => modal.remove();
+
+    cancelBtn.addEventListener('click', close);
+    modal.addEventListener('click', (event) => {
+      if (event.target === modal) {
+        close();
+      }
+    });
+    confirmBtn.addEventListener('click', () => {
+      close();
+      onConfirmDelete();
+    });
+  }
+
+  showEditTable(sales, callbacks) {
+    this._injectStyles();
+    const container = this._getEl('edit-table');
+    if (!container) {
+      return;
+    }
+
+    const list = Array.isArray(sales) ? sales : [];
+    const cb = callbacks || {};
+    this._lastSales = list;
+    this._lastCallbacks = cb;
+
+    const grandTotal = list.reduce((sum, entry) => sum + (Number(entry && entry.total) || 0), 0);
+
+    const rowsHtml = list.length === 0
+      ? '<tr><td colspan="9" class="bb-empty-state">No sales yet</td></tr>'
+      : list
+          .map((entry, idx) => {
+            const serial = entry.serialNo ?? (idx + 1);
+            const item = this._escapeHtml(entry.item || '');
+            const qty = entry.quantity ?? 0;
+            const price = entry.pricePerUnit ?? 0;
+            const total = entry.total ?? 0;
+            const customer = this._escapeHtml(entry.customer || '');
+            const payment = entry.paymentStatus === 'pending' ? 'pending' : 'paid';
+            const paymentLabel = payment === 'pending' ? 'Pending' : 'Paid';
+            const soldBy = this._escapeHtml(entry.soldBy || '');
+            const editedBadge = entry.edited
+              ? '<span class="bb-badge bb-badge-edited">edited</span>'
+              : '';
+            const rowId = this._escapeHtml(entry.id || '');
+
+            return `
+              <tr data-id="${rowId}">
+                <td>#${this._escapeHtml(serial)} ${editedBadge}</td>
+                <td>${item}</td>
+                <td>
+                  <button
+                    type="button"
+                    class="bb-editable-btn"
+                    data-action="edit-cell"
+                    data-id="${rowId}"
+                    data-field="quantity"
+                    data-raw="${this._escapeHtml(qty)}"
+                  >${this.formatNumber(qty)}</button>
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    class="bb-editable-btn"
+                    data-action="edit-cell"
+                    data-id="${rowId}"
+                    data-field="pricePerUnit"
+                    data-raw="${this._escapeHtml(price)}"
+                  >${this.formatCurrency(price)}</button>
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    class="bb-editable-btn"
+                    data-action="edit-cell"
+                    data-id="${rowId}"
+                    data-field="total"
+                    data-raw="${this._escapeHtml(total)}"
+                  >${this.formatCurrency(total)}</button>
+                </td>
+                <td>${customer}</td>
+                <td><span class="bb-badge bb-badge-${payment}">${paymentLabel}</span></td>
+                <td>${soldBy}</td>
+                <td>
+                  <button
+                    type="button"
+                    class="bb-btn bb-btn-danger bb-btn-sm"
+                    data-action="delete-row"
+                    data-id="${rowId}"
+                  >Delete</button>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+
+    const undoHiddenClass = this._hasUndoableAction ? '' : 'bb-hidden';
+
+    container.innerHTML = `
+      <div class="bb-table-wrap">
+        <table class="bb-table">
+          <thead>
+            <tr>
+              <th>S.No.</th>
+              <th>Item</th>
+              <th>Qty</th>
+              <th>Price</th>
+              <th>Total</th>
+              <th>Customer</th>
+              <th>Payment</th>
+              <th>Sold By</th>
+              <th>Delete</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="4">Grand Total</td>
+              <td colspan="5">${this.formatCurrency(grandTotal)}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <div id="bb-undo-bar" class="bb-undo-bar ${undoHiddenClass}">
+        <span style="font-size:17px; font-weight:600;">Change saved</span>
+        <button type="button" id="bb-undo-btn" class="bb-btn bb-btn-warning bb-btn-sm">↺ Undo</button>
+      </div>
+    `;
+
+    const undoBar = container.querySelector('#bb-undo-bar');
+    const undoBtn = container.querySelector('#bb-undo-btn');
+
+    const showUndoBar = () => {
+      this._hasUndoableAction = true;
+      if (undoBar) {
+        undoBar.classList.remove('bb-hidden');
+      }
+    };
+
+    if (undoBtn) {
+      undoBtn.addEventListener('click', () => {
+        this._hasUndoableAction = false;
+        if (undoBar) {
+          undoBar.classList.add('bb-hidden');
+        }
+        if (typeof cb.onUndo === 'function') {
+          cb.onUndo();
+        }
+      });
+    }
+
+    container.querySelectorAll('[data-action="edit-cell"]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-id');
+        const field = btn.getAttribute('data-field');
+        const rawValue = Number(btn.getAttribute('data-raw'));
+        const td = btn.parentElement;
+        if (!td || td.querySelector('input')) {
+          return;
+        }
+
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.step = 'any';
+        input.min = '0';
+        input.className = 'bb-cell-input';
+        input.value = Number.isFinite(rawValue) ? String(rawValue) : '0';
+
+        let finished = false;
+        const restoreButton = (newVal) => {
+          const val = Number.isFinite(newVal) ? newVal : rawValue;
+          btn.setAttribute('data-raw', String(val));
+          btn.textContent = field === 'quantity' ? this.formatNumber(val) : this.formatCurrency(val);
+          td.innerHTML = '';
+          td.appendChild(btn);
+        };
+
+        const commit = () => {
+          if (finished) {
+            return;
+          }
+          finished = true;
+          const nextVal = Number(input.value);
+          if (!Number.isFinite(nextVal) || nextVal < 0 || input.value.trim() === '') {
+            this.showToast('Please enter a valid number', 'error');
+            restoreButton(rawValue);
+            return;
+          }
+          if (nextVal !== rawValue) {
+            showUndoBar();
+            restoreButton(nextVal);
+            if (typeof cb.onUpdate === 'function') {
+              cb.onUpdate(id, field, nextVal);
+            }
+          } else {
+            restoreButton(rawValue);
+          }
+        };
+
+        const cancel = () => {
+          if (finished) {
+            return;
+          }
+          finished = true;
+          restoreButton(rawValue);
+        };
+
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            commit();
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            cancel();
+          }
+        });
+        input.addEventListener('blur', commit);
+
+        td.innerHTML = '';
+        td.appendChild(input);
+        input.focus();
+        input.select();
+      });
+    });
+
+    container.querySelectorAll('[data-action="delete-row"]').forEach((delBtn) => {
+      delBtn.addEventListener('click', () => {
+        const id = delBtn.getAttribute('data-id');
+        const entry = list.find((item) => String(item.id) === String(id)) || { id };
+        this._showDeleteConfirmModal(entry, () => {
+          showUndoBar();
+          if (typeof cb.onDelete === 'function') {
+            cb.onDelete(id);
+          }
+        });
+      });
+    });
+  }
+
+  _stopQuestionMic() {
+    const speech = this.speech || (typeof window !== 'undefined' && window.BolBahi && window.BolBahi.speech);
+    if (speech && typeof speech.stopListening === 'function' && speech.isListening) {
+      try {
+        speech.stopListening();
+      } catch (_err) {
+        // Ignore cleanup errors
+      }
+    }
+    if (this._activeRecognition) {
+      try {
+        this._activeRecognition.stop();
+      } catch (_err) {
+        // Ignore cleanup errors
+      }
+      this._activeRecognition = null;
+    }
+  }
+
+  askQuestion(question, onAnswer) {
+    this._injectStyles();
+    let modal = this._getEl('question-modal');
+    if (!modal && typeof document !== 'undefined' && document.body) {
+      modal = document.createElement('div');
+      modal.id = 'question-modal';
+      document.body.appendChild(modal);
+    }
+    if (!modal) {
+      return;
+    }
+
+    modal.className = 'bb-modal-backdrop';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.innerHTML = `
+      <div class="bb-modal-box">
+        <h2 class="bb-modal-title">${this._escapeHtml(question || 'Please answer')}</h2>
+        <form id="bb-question-form">
+          <div class="bb-input-row">
+            <input
+              id="bb-question-input"
+              class="bb-input"
+              type="text"
+              placeholder="Type your answer..."
+              autocomplete="off"
+            />
+            <button
+              type="button"
+              id="bb-question-mic-btn"
+              class="bb-btn bb-btn-primary"
+              aria-label="Speak answer"
+            >🎤</button>
+          </div>
+          <div class="bb-modal-actions">
+            <button type="button" id="bb-question-cancel" class="bb-btn bb-btn-secondary">Cancel</button>
+            <button type="submit" id="bb-question-submit" class="bb-btn bb-btn-success">Done</button>
+          </div>
+        </form>
+      </div>
+    `;
+
+    this._showElement(modal, 'flex');
+
+    const form = modal.querySelector('#bb-question-form');
+    const input = modal.querySelector('#bb-question-input');
+    const micBtn = modal.querySelector('#bb-question-mic-btn');
+    const cancelBtn = modal.querySelector('#bb-question-cancel');
+
+    const closeModal = () => {
+      this._stopQuestionMic();
+      this._hideElement(modal);
+    };
+
+    const submitAnswer = (value) => {
+      const answer = String(value ?? '').trim();
+      if (!answer) {
+        this.showToast('Please enter or speak an answer', 'error');
+        input.focus();
+        return;
+      }
+      closeModal();
+      if (typeof onAnswer === 'function') {
+        onAnswer(answer);
+      }
+    };
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      submitAnswer(input.value);
+    });
+
+    cancelBtn.addEventListener('click', closeModal);
+
+    micBtn.addEventListener('click', () => {
+      const speech = this.speech || (typeof window !== 'undefined' && window.BolBahi && window.BolBahi.speech);
+      if (speech && typeof speech.startListening === 'function') {
+        micBtn.textContent = '...';
+        micBtn.disabled = true;
+        speech.startListening(
+          (transcript) => {
+            micBtn.textContent = '🎤';
+            micBtn.disabled = false;
+            if (transcript) {
+              input.value = transcript;
+              submitAnswer(transcript);
+            }
+          },
+          () => {
+            micBtn.textContent = '🎤';
+            micBtn.disabled = false;
+            this.showToast('Could not hear. Please type your answer.', 'error');
+            input.focus();
+          }
+        );
+        return;
+      }
+
+      const SpeechRecognition =
+        typeof window !== 'undefined' &&
+        (window.SpeechRecognition || window.webkitSpeechRecognition);
+
+      if (!SpeechRecognition) {
+        this.showToast('Voice input not available. Please type.', 'info');
+        input.focus();
+        return;
+      }
+
+      this._stopQuestionMic();
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-IN';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      this._activeRecognition = recognition;
+
+      micBtn.textContent = '...';
+      micBtn.disabled = true;
+
+      recognition.onresult = (event) => {
+        const transcript =
+          event.results && event.results[0] && event.results[0][0]
+            ? event.results[0][0].transcript
+            : '';
+        micBtn.textContent = '🎤';
+        micBtn.disabled = false;
+        this._activeRecognition = null;
+        if (transcript) {
+          input.value = transcript;
+          submitAnswer(transcript);
+        }
+      };
+
+      recognition.onerror = () => {
+        micBtn.textContent = '🎤';
+        micBtn.disabled = false;
+        this._activeRecognition = null;
+        this.showToast('Could not hear. Please type your answer.', 'error');
+        input.focus();
+      };
+
+      recognition.onend = () => {
+        micBtn.textContent = '🎤';
+        micBtn.disabled = false;
+        this._activeRecognition = null;
+      };
+
+      try {
+        recognition.start();
+      } catch (_err) {
+        micBtn.textContent = '🎤';
+        micBtn.disabled = false;
+        this._activeRecognition = null;
+        this.showToast('Voice input not available. Please type.', 'info');
+        input.focus();
+      }
+    });
+
+    input.focus();
+  }
+}
+
+if (typeof window !== 'undefined') {
+  window.BolBahiUI = BolBahiUI;
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = BolBahiUI;
+}

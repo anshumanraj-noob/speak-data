@@ -1,0 +1,623 @@
+class BolBahiApp {
+  constructor() {
+    this.storage = new window.BolBahiStorage();
+    this.speech = new window.BolBahiSpeech();
+    this.parser = new window.BolBahiParser();
+    this.report = new window.BolBahiReport();
+    this.ui = new window.BolBahiUI({ speech: this.speech });
+
+    this.currentUser = null;
+    this.ownerConfig = null;
+    this.todaySales = [];
+    this.vocabulary = { items: [], customers: [] };
+    this.isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
+
+    this._pendingSale = null;
+    this._awaitingConfirmVoice = false;
+    this._reportTimer = null;
+    this._lastAutoReportDate = null;
+
+    window.BolBahi = {
+      currentUser: null,
+      ownerConfig: null,
+      todaySales: [],
+      vocabulary: this.vocabulary,
+      isOnline: this.isOnline,
+      speech: this.speech
+    };
+  }
+
+  async init() {
+    await this.storage.init();
+    this._registerServiceWorker();
+    this._bindNetworkEvents();
+    this._bindAppEvents();
+    this._updateOfflineBanner();
+
+    this.vocabulary = await this.storage.getVocabulary();
+    window.BolBahi.vocabulary = this.vocabulary;
+
+    const savedUser = await this.storage.getUser();
+    const savedOwner = await this.storage.getOwnerConfig();
+    this.ownerConfig = savedOwner;
+    window.BolBahi.ownerConfig = savedOwner;
+
+    if (!savedUser) {
+      this._startLoginFlow();
+    } else {
+      this.currentUser = savedUser;
+      window.BolBahi.currentUser = savedUser;
+      if (!this.ownerConfig) {
+        this._startSetupFlow();
+      } else {
+        await this._enterMainApp();
+      }
+    }
+  }
+
+  _registerServiceWorker() {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.addEventListener('message', (event) => {
+        if (event.data && event.data.type === 'SYNC_SALES') {
+          this._syncOfflineSales();
+        }
+      });
+    }
+  }
+
+  _bindNetworkEvents() {
+    window.addEventListener('online', async () => {
+      this.isOnline = true;
+      window.BolBahi.isOnline = true;
+      this._updateOfflineBanner();
+      await this._syncOfflineSales();
+    });
+
+    window.addEventListener('offline', () => {
+      this.isOnline = false;
+      window.BolBahi.isOnline = false;
+      this._updateOfflineBanner();
+      this.ui.showToast('Offline mode: sales will save on phone', 'offline');
+    });
+  }
+
+  _updateOfflineBanner() {
+    const banner = document.getElementById('offline-banner');
+    if (!banner) return;
+    if (this.isOnline) {
+      banner.classList.add('hidden');
+      banner.style.display = 'none';
+    } else {
+      banner.classList.remove('hidden');
+      banner.style.display = 'block';
+    }
+  }
+
+  async _syncOfflineSales() {
+    const unsynced = await this.storage.getUnsyncedSales();
+    if (unsynced.length === 0) return;
+
+    const ids = unsynced.map((s) => s.id);
+    await this.storage.markSynced(ids);
+    await this._refreshSales();
+    this.ui.showToast(`Synced ${unsynced.length} saved sale(s)`, 'success');
+  }
+
+  _startLoginFlow() {
+    this.ui.showLoginScreen(async (user) => {
+      const displayName = user.name || `User ${String(user.phone).slice(-4)}`;
+      const saved = { ...user, name: displayName };
+      await this.storage.saveUser(saved);
+      this.currentUser = saved;
+      window.BolBahi.currentUser = saved;
+
+      const owner = await this.storage.getOwnerConfig();
+      this.ownerConfig = owner;
+      window.BolBahi.ownerConfig = owner;
+
+      if (!owner) {
+        this._startSetupFlow();
+      } else {
+        await this._enterMainApp();
+      }
+    });
+  }
+
+  _startSetupFlow() {
+    this.ui.showSetupScreen(async (config) => {
+      await this.storage.saveOwnerConfig(config);
+      this.ownerConfig = config;
+      window.BolBahi.ownerConfig = config;
+      this.ui.showToast('Owner setup saved!', 'success');
+      await this._enterMainApp();
+    });
+  }
+
+  async _enterMainApp() {
+    const greeting = document.getElementById('greeting');
+    if (greeting && this.currentUser) {
+      greeting.textContent = `Hi, ${this.currentUser.name}! Tap the mic and speak your sale.`;
+    }
+
+    this.ui.showScreen('mic-view');
+    await this._refreshSales();
+    this._startReportScheduler();
+  }
+
+  async _refreshSales() {
+    this.todaySales = await this.storage.getTodaySales();
+    window.BolBahi.todaySales = this.todaySales;
+
+    this.ui.updateSalesList(this.todaySales);
+    const grandTotal = this.todaySales.reduce((sum, s) => sum + (Number(s.total) || 0), 0);
+    this.ui.updateGrandTotal(grandTotal);
+
+    const editView = document.getElementById('edit-view');
+    if (editView && editView.style.display !== 'none' && !editView.classList.contains('hidden')) {
+      this._renderEditTable();
+    }
+  }
+
+  _bindAppEvents() {
+    const micBtn = document.getElementById('mic-btn');
+    const navMic = document.getElementById('nav-mic');
+    const navEdit = document.getElementById('nav-edit');
+    const sendReportBtn = document.getElementById('send-report-btn');
+    const logoutBtn = document.getElementById('logout-btn');
+    const editVoiceBtn = document.getElementById('edit-voice-btn');
+    const demoBtn = document.getElementById('demo-transcript-btn');
+    const demoInput = document.getElementById('demo-transcript-input');
+
+    if (micBtn) {
+      micBtn.addEventListener('click', () => this._toggleMicListening());
+    }
+
+    if (editVoiceBtn) {
+      editVoiceBtn.addEventListener('click', () => this._toggleMicListening());
+    }
+
+    if (navMic) {
+      navMic.addEventListener('click', () => {
+        this.ui.showScreen('mic-view');
+      });
+    }
+
+    if (navEdit) {
+      navEdit.addEventListener('click', async () => {
+        this.ui.showScreen('edit-view');
+        await this._refreshSales();
+        this._renderEditTable();
+      });
+    }
+
+    if (sendReportBtn) {
+      sendReportBtn.addEventListener('click', () => this.handleSendReport());
+    }
+
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', async () => {
+        this.speech.stopListening();
+        await this.storage.clearUser();
+        this.currentUser = null;
+        window.BolBahi.currentUser = null;
+        this._startLoginFlow();
+      });
+    }
+
+    if (demoBtn && demoInput) {
+      demoBtn.addEventListener('click', () => {
+        const text = demoInput.value.trim();
+        if (text) {
+          demoInput.value = '';
+          this._handleTranscript(text, 0.95);
+        }
+      });
+      demoInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          demoBtn.click();
+        }
+      });
+    }
+
+    document.querySelectorAll('.demo-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const text = chip.getAttribute('data-text');
+        if (text) {
+          this._handleTranscript(text, 0.95);
+        }
+      });
+    });
+  }
+
+  _setMicUIState(listening, statusText) {
+    const micBtn = document.getElementById('mic-btn');
+    const statusEl = document.getElementById('mic-status');
+    if (micBtn) {
+      micBtn.classList.toggle('recording', Boolean(listening));
+    }
+    if (statusEl && statusText) {
+      statusEl.textContent = statusText;
+    }
+  }
+
+  _toggleMicListening() {
+    if (this.speech.isListening) {
+      this.speech.stopListening();
+      this._setMicUIState(false, 'Tap to speak');
+      return;
+    }
+    this._startMainListening();
+  }
+
+  _startMainListening() {
+    const canvas = document.getElementById('waveform-canvas');
+    this._setMicUIState(true, 'Listening...');
+
+    this.speech.startListening(
+      (transcript, confidence) => {
+        this._setMicUIState(false, 'Tap to speak');
+        this.ui.showWaveform(canvas, []);
+        this._handleTranscript(transcript, confidence);
+      },
+      async (errMsg) => {
+        const isUnclear =
+          typeof errMsg === 'string' &&
+          (errMsg.toLowerCase().includes('unclear') ||
+            errMsg.toLowerCase().includes('could not hear') ||
+            errMsg.toLowerCase().includes('no-speech'));
+
+        if (isUnclear) {
+          this._setMicUIState(true, "I couldn't hear that clearly, please say it again");
+          this.ui.showToast("I couldn't hear that clearly, please say it again", 'error');
+          await this.speech.speak("I couldn't hear that clearly, please say it again");
+          if (!this.speech.isListening) {
+            this._startMainListening();
+          }
+        } else {
+          this._setMicUIState(false, 'Tap to speak');
+          this.ui.showWaveform(canvas, []);
+          this.ui.showToast(errMsg || 'Could not start mic', 'error');
+        }
+      },
+      (waveformData) => {
+        this.ui.showWaveform(canvas, waveformData);
+      }
+    );
+  }
+
+  async _handleTranscript(transcript, confidence = 0.9) {
+    const clean = String(transcript || '').trim();
+    if (!clean || confidence < 0.45) {
+      await this.speech.speak("I couldn't hear that clearly, please say it again");
+      this.ui.showToast("I couldn't hear that clearly, please say it again", 'error');
+      this._startMainListening();
+      return;
+    }
+
+    const transcriptEl = document.getElementById('transcript');
+    if (transcriptEl) {
+      transcriptEl.textContent = `Heard: "${clean}"`;
+      transcriptEl.classList.remove('hidden');
+      transcriptEl.style.display = 'block';
+    }
+
+    // Check if it's a voice edit/delete command
+    const editCmd = this.parser.parseEditCommand(clean);
+    if (editCmd) {
+      await this._executeVoiceEditCommand(editCmd);
+      return;
+    }
+
+    // Parse as a new sale
+    const parsed = this.parser.parse(clean, this.vocabulary);
+    parsed.narration = clean;
+
+    await this._resolveMissingAndUnusual(parsed);
+  }
+
+  async _executeVoiceEditCommand(cmd) {
+    const target = this.todaySales.find((s) => Number(s.serialNo) === Number(cmd.row));
+    if (!target) {
+      const msg = `Row ${cmd.row} not found.`;
+      this.ui.showToast(msg, 'error');
+      await this.speech.speak(msg);
+      return;
+    }
+
+    if (cmd.type === 'delete') {
+      await this.storage.deleteSale(target.id);
+      await this._refreshSales();
+      this.ui.showToast(`Deleted row ${cmd.row}`, 'info');
+      await this.speech.speak(`Deleted row ${cmd.row}`);
+      return;
+    }
+
+    if (cmd.type === 'edit') {
+      const changes = { [cmd.field]: cmd.value, edited: true };
+      if (cmd.field === 'quantity') {
+        changes.total = Number(cmd.value) * (Number(target.pricePerUnit) || 0);
+      } else if (cmd.field === 'pricePerUnit') {
+        changes.total = (Number(target.quantity) || 0) * Number(cmd.value);
+      }
+      await this.storage.updateSale(target.id, changes);
+      await this._refreshSales();
+      this.ui.showToast(`Updated row ${cmd.row}`, 'success');
+      await this.speech.speak(`Updated row ${cmd.row}`);
+    }
+  }
+
+  _askShortQuestion(question) {
+    return new Promise((resolve) => {
+      this.speech.speak(question);
+      this.ui.askQuestion(question, (answer) => {
+        resolve(answer);
+      });
+    });
+  }
+
+  async _resolveMissingAndUnusual(parsed) {
+    // 1. Check missing fields one short question at a time
+    if (!parsed.item) {
+      const ans = await this._askShortQuestion('What item was sold?');
+      parsed.item = ans.trim();
+    }
+
+    if (!parsed.quantity || parsed.quantity <= 0) {
+      const ans = await this._askShortQuestion('How many pieces?');
+      const num = this.parser.normalizeNumber(ans);
+      parsed.quantity = num > 0 ? num : Number(ans.replace(/[^\d.]/g, '')) || 1;
+    }
+
+    if (!parsed.pricePerUnit || parsed.pricePerUnit <= 0) {
+      const ans = await this._askShortQuestion('What price per piece?');
+      const num = this.parser.normalizeNumber(ans);
+      parsed.pricePerUnit = num > 0 ? num : Number(ans.replace(/[^\d.]/g, '')) || 0;
+    }
+
+    if (!parsed.customer) {
+      const ans = await this._askShortQuestion('Which customer?');
+      parsed.customer = ans.trim() || 'Walk-in';
+    }
+
+    // 2. Check unusual numbers (e.g. price >= 10000 or quantity >= 500)
+    if (parsed.pricePerUnit >= 10000) {
+      const formatted = Number(parsed.pricePerUnit).toLocaleString('en-IN');
+      const ans = await this._askShortQuestion(`Did you say ₹${formatted} per piece? Say yes or enter the right price.`);
+      const lower = ans.toLowerCase();
+      if (!/^(yes|haan|ha|ok|correct|ji)\b/.test(lower)) {
+        const corrected = this.parser.normalizeNumber(ans);
+        if (corrected > 0) {
+          parsed.pricePerUnit = corrected;
+        }
+      }
+    }
+
+    parsed.total = (Number(parsed.quantity) || 0) * (Number(parsed.pricePerUnit) || 0);
+    parsed.paymentStatus = parsed.paymentStatus === 'pending' ? 'pending' : 'paid';
+
+    await this._showAndSpeakConfirmation(parsed);
+  }
+
+  async _showAndSpeakConfirmation(parsed) {
+    this._pendingSale = parsed;
+
+    this.ui.showConfirmation(
+      parsed,
+      () => this._confirmSavePendingSale(),
+      (field) => this._editPendingField(field)
+    );
+
+    const priceStr = Number(parsed.pricePerUnit || 0).toLocaleString('en-IN');
+    const totalStr = Number(parsed.total || 0).toLocaleString('en-IN');
+    const spokenSummary =
+      `${parsed.quantity} ${parsed.item}, ₹${priceStr} each, ` +
+      `total ₹${totalStr}, to ${parsed.customer}, payment ${parsed.paymentStatus}. Save?`;
+
+    await this.speech.speak(spokenSummary);
+    this._listenForConfirmationVoice();
+  }
+
+  _listenForConfirmationVoice() {
+    if (!this._pendingSale || !this.speech.SpeechRecognition) return;
+    this._awaitingConfirmVoice = true;
+
+    this.speech.startListening(
+      async (transcript) => {
+        if (!this._awaitingConfirmVoice || !this._pendingSale) return;
+        this._awaitingConfirmVoice = false;
+        const lower = String(transcript || '').toLowerCase().trim();
+
+        if (/\b(yes|yeah|yep|haan|ha|ji|save|confirm|ok|thik|theek)\b/.test(lower)) {
+          const card = document.getElementById('confirmation-card');
+          if (card) {
+            card.classList.remove('bb-open');
+            this.ui._hideElement(card);
+          }
+          await this._confirmSavePendingSale();
+        } else if (/\b(change|edit|badlo|galat|wrong|no|nahi)\b/.test(lower)) {
+          const card = document.getElementById('confirmation-card');
+          if (card) {
+            card.classList.remove('bb-open');
+            this.ui._hideElement(card);
+          }
+          await this._editPendingField();
+        }
+      },
+      () => {
+        this._awaitingConfirmVoice = false;
+      }
+    );
+  }
+
+  async _confirmSavePendingSale() {
+    this._awaitingConfirmVoice = false;
+    this.speech.stopListening();
+
+    const parsed = this._pendingSale;
+    if (!parsed) return;
+    this._pendingSale = null;
+
+    const nextSerial =
+      this.todaySales.length > 0
+        ? Math.max(...this.todaySales.map((s) => Number(s.serialNo) || 0)) + 1
+        : 1;
+
+    const entry = {
+      serialNo: nextSerial,
+      timestamp: new Date().toISOString(),
+      item: parsed.item,
+      quantity: Number(parsed.quantity) || 1,
+      pricePerUnit: Number(parsed.pricePerUnit) || 0,
+      total: Number(parsed.total) || 0,
+      customer: parsed.customer || 'Walk-in',
+      paymentStatus: parsed.paymentStatus === 'pending' ? 'pending' : 'paid',
+      soldBy: (this.currentUser && this.currentUser.name) || 'Salesperson',
+      narration: parsed.narration || '',
+      edited: false,
+      synced: this.isOnline
+    };
+
+    await this.storage.saveSale(entry);
+    await this._learnVocabulary(entry.item, entry.customer);
+    await this._refreshSales();
+
+    if (this.isOnline) {
+      this.ui.showToast('Sale saved! ✓', 'success');
+    } else {
+      this.ui.showToast('Saved on phone, will sync', 'offline');
+    }
+  }
+
+  async _editPendingField(field) {
+    this._awaitingConfirmVoice = false;
+    this.speech.stopListening();
+
+    const parsed = this._pendingSale;
+    if (!parsed) return;
+
+    let targetField = field;
+    if (!targetField) {
+      const which = await this._askShortQuestion('Which field to change? (item, quantity, price, customer, or payment)');
+      const w = which.toLowerCase();
+      if (w.includes('qty') || w.includes('quantity')) targetField = 'quantity';
+      else if (w.includes('price') || w.includes('rate')) targetField = 'pricePerUnit';
+      else if (w.includes('cust') || w.includes('party') || w.includes('name')) targetField = 'customer';
+      else if (w.includes('pay') || w.includes('status')) targetField = 'paymentStatus';
+      else targetField = 'item';
+    }
+
+    const prompts = {
+      item: 'What is the item name?',
+      quantity: 'What is the quantity?',
+      pricePerUnit: 'What is the price per piece?',
+      customer: 'What is the customer name?',
+      paymentStatus: 'Is payment paid or pending?'
+    };
+
+    const newVal = await this._askShortQuestion(prompts[targetField] || 'Enter new value:');
+    if (targetField === 'quantity' || targetField === 'pricePerUnit') {
+      const num = this.parser.normalizeNumber(newVal);
+      parsed[targetField] = num > 0 ? num : Number(newVal.replace(/[^\d.]/g, '')) || parsed[targetField];
+      parsed.total = (Number(parsed.quantity) || 0) * (Number(parsed.pricePerUnit) || 0);
+    } else if (targetField === 'paymentStatus') {
+      parsed.paymentStatus = /pending|baki|udhar|credit/i.test(newVal) ? 'pending' : 'paid';
+    } else {
+      parsed[targetField] = newVal.trim();
+    }
+
+    await this._showAndSpeakConfirmation(parsed);
+  }
+
+  async _learnVocabulary(itemName, customerName) {
+    let changed = false;
+    if (itemName && !this.vocabulary.items.some((i) => i.toLowerCase() === itemName.toLowerCase())) {
+      this.vocabulary.items.push(itemName);
+      changed = true;
+    }
+    if (customerName && customerName !== 'Walk-in' && !this.vocabulary.customers.some((c) => c.toLowerCase() === customerName.toLowerCase())) {
+      this.vocabulary.customers.push(customerName);
+      changed = true;
+    }
+    if (changed) {
+      this.vocabulary = await this.storage.saveVocabulary(this.vocabulary);
+      window.BolBahi.vocabulary = this.vocabulary;
+    }
+  }
+
+  _renderEditTable() {
+    this.ui.showEditTable(this.todaySales, {
+      onUpdate: async (id, field, value) => {
+        const entry = this.todaySales.find((s) => s.id === id);
+        if (!entry) return;
+
+        const changes = { [field]: value, edited: true };
+        if (field === 'quantity') {
+          changes.total = Number(value) * (Number(entry.pricePerUnit) || 0);
+        } else if (field === 'pricePerUnit') {
+          changes.total = (Number(entry.quantity) || 0) * Number(value);
+        }
+        await this.storage.updateSale(id, changes);
+        await this._refreshSales();
+        this.ui.showToast('Row updated', 'success');
+      },
+      onDelete: async (id) => {
+        await this.storage.deleteSale(id);
+        await this._refreshSales();
+        this.ui.showToast('Row deleted', 'info');
+      },
+      onUndo: async () => {
+        const restored = await this.storage.undoLastAction();
+        if (restored) {
+          await this._refreshSales();
+          this.ui.showToast('Restored last change', 'success');
+        }
+      }
+    });
+  }
+
+  async handleSendReport() {
+    const sales = await this.storage.getTodaySales();
+    if (sales.length === 0) {
+      this.ui.showToast('No sales to report yet', 'info');
+      return;
+    }
+    const blob = this.report.generateExcel(sales, this.ownerConfig);
+    await this.report.sendReport(blob, this.ownerConfig, sales);
+    this.ui.showToast('Report sent to the owner.', 'success');
+    await this.speech.speak('Report sent to the owner.');
+  }
+
+  _startReportScheduler() {
+    if (this._reportTimer) {
+      clearInterval(this._reportTimer);
+    }
+
+    this._reportTimer = setInterval(async () => {
+      if (!this.ownerConfig || !this.ownerConfig.reportTime) return;
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const currentHM = `${hh}:${mm}`;
+      const todayKey = now.toISOString().slice(0, 10);
+
+      if (currentHM === this.ownerConfig.reportTime && this._lastAutoReportDate !== todayKey) {
+        this._lastAutoReportDate = todayKey;
+        const sales = await this.storage.getTodaySales();
+        if (sales.length > 0) {
+          await this.handleSendReport();
+        }
+      }
+    }, 30000);
+  }
+}
+
+if (typeof window !== 'undefined') {
+  window.BolBahiApp = BolBahiApp;
+  document.addEventListener('DOMContentLoaded', () => {
+    const app = new BolBahiApp();
+    window.bolBahiAppInstance = app;
+    app.init();
+  });
+}

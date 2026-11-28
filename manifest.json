@@ -1,0 +1,24 @@
+{
+  "name": "BolBahi - Voice Sales Logger",
+  "short_name": "BolBahi",
+  "description": "Speak your sales. We handle the rest.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#1565C0",
+  "background_color": "#F5F5F5",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Ccircle cx='96' cy='96' r='96' fill='%231565C0'/%3E%3Crect x='78' y='44' width='36' height='64' rx='18' fill='white'/%3E%3Cpath d='M58 96a38 38 0 0 0 76 0' stroke='white' stroke-width='10' fill='none' stroke-linecap='round'/%3E%3Cline x1='96' y1='134' x2='96' y2='154' stroke='white' stroke-width='10' stroke-linecap='round'/%3E%3Cline x1='74' y1='154' x2='118' y2='154' stroke='white' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Ccircle cx='256' cy='256' r='256' fill='%231565C0'/%3E%3Crect x='208' y='118' width='96' height='170' rx='48' fill='white'/%3E%3Cpath d='M154 256a102 102 0 0 0 204 0' stroke='white' stroke-width='26' fill='none' stroke-linecap='round'/%3E%3Cline x1='256' y1='358' x2='256' y2='410' stroke='white' stroke-width='26' stroke-linecap='round'/%3E%3Cline x1='198' y1='410' x2='314' y2='410' stroke='white' stroke-width='26' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ],
+  "categories": ["business", "productivity"]
+}
