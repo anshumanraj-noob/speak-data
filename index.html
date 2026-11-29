@@ -70,9 +70,15 @@
           <span class="app-brand-name">Speak Data</span>
           <span class="app-brand-badge">v2</span>
         </div>
-        <button type="button" id="topbar-theme-btn" class="topbar-icon-btn" aria-label="Toggle dark mode" title="Toggle Dark/Light Theme">
-          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-        </button>
+        <div class="topbar-actions">
+          <button type="button" id="topbar-guide-btn" class="topbar-guide-btn" aria-label="Audio guide: how to speak an entry" title="How to Use (Audio Guide)">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <span>How to Use</span>
+          </button>
+          <button type="button" id="topbar-theme-btn" class="topbar-icon-btn" aria-label="Toggle dark mode" title="Toggle Dark/Light Theme">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
       </header>
 
       <!-- Mic View -->
@@ -342,6 +348,42 @@
         </div>
         <button type="button" id="report-modal-close" class="bb-btn bb-btn-secondary" style="margin-top:14px;width:100%;">
           Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio Guide Modal -->
+  <div id="audio-guide-modal" class="hidden" role="dialog" aria-modal="true" aria-label="How to Use Speak Data">
+    <div class="bb-modal-backdrop">
+      <div class="bb-modal-box">
+        <h2 class="bb-modal-title">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          How to Speak a Sale
+        </h2>
+        <p class="bb-modal-subtitle">Tap the Mic button, speak naturally in Hindi, Hinglish, or English, then tap Mic again to save.</p>
+
+        <div class="guide-example-box">
+          <div class="guide-example-label">Example (Hindi / Hinglish)</div>
+          <div class="guide-example-text">"15 Inverter Stand bika, ₹1,000 each, Nirmal Furniture ko, payment pending"</div>
+        </div>
+
+        <div class="guide-example-box">
+          <div class="guide-example-label">Example (English)</div>
+          <div class="guide-example-text">"10 Fridge Stand sold to Ashok Furniture at 1200 each, paid"</div>
+        </div>
+
+        <div class="bb-modal-actions" style="margin-top:16px;">
+          <button type="button" id="guide-play-btn" class="bb-btn bb-btn-primary bb-btn-sm" style="flex:1;">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            Play Audio
+          </button>
+          <button type="button" id="guide-try-btn" class="bb-btn bb-btn-success bb-btn-sm" style="flex:1;">
+            Try Example
+          </button>
+        </div>
+        <button type="button" id="guide-close-btn" class="bb-btn bb-btn-secondary bb-btn-sm" style="margin-top:10px;width:100%;">
+          Close
         </button>
       </div>
     </div>

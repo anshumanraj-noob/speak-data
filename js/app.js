@@ -296,6 +296,57 @@ class SpeakDataApp {
       });
     }
 
+    // Audio Guide modal
+    const guideBtn = document.getElementById('topbar-guide-btn');
+    const guideModal = document.getElementById('audio-guide-modal');
+    const guidePlayBtn = document.getElementById('guide-play-btn');
+    const guideTryBtn = document.getElementById('guide-try-btn');
+    const guideCloseBtn = document.getElementById('guide-close-btn');
+
+    const playAudioGuide = () => {
+      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
+      try { window.speechSynthesis.cancel(); } catch (_e) { /* ignore */ }
+      const u = new SpeechSynthesisUtterance(
+        'Namaste! Speak Data mein entry karne ke liye mic button dabayein aur bolein: 15 Inverter Stand bika, 1000 rupaye each, Nirmal Furniture ko, payment pending. Phir mic dubara dabayein aur save karein.'
+      );
+      u.lang = 'hi-IN';
+      u.rate = 0.95;
+      try { window.speechSynthesis.speak(u); } catch (_e) { /* ignore */ }
+    };
+
+    const closeGuideModal = () => {
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_e) { /* ignore */ }
+      if (guideModal) {
+        guideModal.classList.add('hidden');
+        guideModal.style.display = 'none';
+      }
+    };
+
+    if (guideBtn && guideModal) {
+      guideBtn.addEventListener('click', () => {
+        guideModal.classList.remove('hidden');
+        guideModal.style.display = 'flex';
+        playAudioGuide();
+      });
+    }
+    if (guidePlayBtn) guidePlayBtn.addEventListener('click', playAudioGuide);
+    if (guideCloseBtn) guideCloseBtn.addEventListener('click', closeGuideModal);
+    if (guideModal) {
+      guideModal.addEventListener('click', (e) => {
+        if (e.target === guideModal || e.target.classList.contains('bb-modal-backdrop')) {
+          closeGuideModal();
+        }
+      });
+    }
+    if (guideTryBtn) {
+      guideTryBtn.addEventListener('click', () => {
+        closeGuideModal();
+        this.ui.showScreen('mic-view');
+        this._setActiveNav('nav-mic');
+        this._handleTranscript('15 Inverter Stand bika, ₹1,000 each, Nirmal Furniture ko, payment pending', 0.95);
+      });
+    }
+
     if (darkThemeToggle) {
       darkThemeToggle.addEventListener('change', () => {
         document.documentElement.classList.toggle('dark-theme', darkThemeToggle.checked);
