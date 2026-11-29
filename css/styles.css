@@ -1745,3 +1745,38 @@ html.dark-theme #report-share-modal .bb-modal-backdrop {
   cursor: pointer;
   user-select: none;
 }
+
+.bb-payment-select {
+  appearance: auto;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.bb-payment-select.bb-badge-paid {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+
+.bb-payment-select.bb-badge-pending {
+  background: #ffedd5;
+  color: #9a3412;
+  border-color: #fdba74;
+}
+
+html.dark-theme .bb-payment-select.bb-badge-paid {
+  background: #14532d;
+  color: #86efac;
+  border-color: #166534;
+}
+
+html.dark-theme .bb-payment-select.bb-badge-pending {
+  background: #431407;
+  color: #fdba74;
+  border-color: #9a3412;
+}

@@ -798,11 +798,12 @@ class SpeakDataUI {
     const price = sale.pricePerUnit ?? 0;
     const total = sale.total ?? (Number(qty) * Number(price) || 0);
     const customer = sale.customer || 'Walk-in customer';
-    const status = sale.paymentStatus || 'paid';
+    const status = sale.paymentStatus === 'pending' ? 'pending' : 'paid';
+    const statusLabel = status === 'pending' ? 'pending' : 'done';
 
     const summaryText =
       `${qty} ${item}, ${this.formatCurrency(price)} each, ` +
-      `total ${this.formatCurrency(total)}, to ${customer}, payment ${status}. Save?`;
+      `total ${this.formatCurrency(total)}, to ${customer}, payment ${statusLabel}. Save?`;
     const transcriptText = sale.narration || sale.transcript || '';
 
     card.className = 'bb-confirm-sheet';
@@ -921,7 +922,7 @@ class SpeakDataUI {
         const total = this.formatCurrency(entry.total ?? 0);
         const customer = this._escapeHtml(entry.customer || 'Walk-in');
         const status = entry.paymentStatus === 'pending' ? 'pending' : 'paid';
-        const statusLabel = status === 'pending' ? 'Pending' : 'Paid';
+        const statusLabel = status === 'pending' ? 'Pending' : 'Done';
         const editedBadge = entry.edited ? '<span class="bb-badge bb-badge-edited">edited</span>' : '';
 
         return `
@@ -1082,7 +1083,6 @@ class SpeakDataUI {
             const total = entry.total ?? 0;
             const customer = this._escapeHtml(entry.customer || '');
             const payment = entry.paymentStatus === 'pending' ? 'pending' : 'paid';
-            const paymentLabel = payment === 'pending' ? 'Pending' : 'Paid';
             const soldBy = this._escapeHtml(entry.soldBy || '');
             const editedBadge = entry.edited
               ? '<span class="bb-badge bb-badge-edited">edited</span>'
@@ -1124,7 +1124,17 @@ class SpeakDataUI {
                   >${this.formatCurrency(total)}</button>
                 </td>
                 <td>${customer}</td>
-                <td><span class="bb-badge bb-badge-${payment}">${paymentLabel}</span></td>
+                <td>
+                  <select
+                    class="bb-payment-select bb-badge-${payment}"
+                    data-action="edit-payment"
+                    data-id="${rowId}"
+                    aria-label="Payment status"
+                  >
+                    <option value="paid" ${payment === 'paid' ? 'selected' : ''}>Done</option>
+                    <option value="pending" ${payment === 'pending' ? 'selected' : ''}>Pending</option>
+                  </select>
+                </td>
                 <td>${soldBy}</td>
                 <td>
                   <button
@@ -1267,6 +1277,17 @@ class SpeakDataUI {
         td.appendChild(input);
         input.focus();
         input.select();
+      });
+    });
+
+    container.querySelectorAll('[data-action="edit-payment"]').forEach((sel) => {
+      sel.addEventListener('change', () => {
+        const id = sel.getAttribute('data-id');
+        const nextVal = sel.value === 'pending' ? 'pending' : 'paid';
+        showUndoBar();
+        if (typeof cb.onUpdate === 'function') {
+          cb.onUpdate(id, 'paymentStatus', nextVal);
+        }
       });
     });
 
