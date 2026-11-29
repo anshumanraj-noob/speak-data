@@ -20,6 +20,14 @@
     this._onResult = null;
     this._onError = null;
     this._onWaveform = null;
+    this._onStatus = null;
+
+    this.voiceProvider = 'auto';
+    this.whisperApiKey = '';
+    this._mediaRecorder = null;
+    this._audioChunks = [];
+    this._isWhisperRecording = false;
+    this._discardWhisper = false;
 
     this._audioContext = null;
     this._analyser = null;
@@ -29,18 +37,54 @@
     this._lastWaveformTime = 0;
   }
 
-  startListening(onResult, onError, onWaveform) {
+  configure({ voiceProvider, whisperApiKey } = {}) {
+    if (voiceProvider) this.voiceProvider = voiceProvider;
+    if (typeof whisperApiKey === 'string') this.whisperApiKey = whisperApiKey.trim();
+  }
+
+  isWhisperActive() {
+    const key = (this.whisperApiKey || '').trim();
+    if (!key || this.voiceProvider === 'browser') return false;
+    return this.voiceProvider === 'groq' || this.voiceProvider === 'openai' || this.voiceProvider === 'auto';
+  }
+
+  _getWhisperEndpoint() {
+    const key = (this.whisperApiKey || '').trim();
+    const useGroq =
+      this.voiceProvider === 'groq' ||
+      (this.voiceProvider === 'auto' && key.startsWith('gsk_'));
+    if (useGroq) {
+      return {
+        url: 'https://api.groq.com/openai/v1/audio/transcriptions',
+        model: 'whisper-large-v3-turbo',
+        label: 'Groq Whisper'
+      };
+    }
+    return {
+      url: 'https://api.openai.com/v1/audio/transcriptions',
+      model: 'whisper-1',
+      label: 'OpenAI Whisper'
+    };
+  }
+
+  startListening(onResult, onError, onWaveform, onStatus) {
     if (this.isListening) {
-      this.stopListening();
+      this.stopListening(true);
     }
 
     this._onResult = typeof onResult === 'function' ? onResult : null;
     this._onError = typeof onError === 'function' ? onError : null;
     this._onWaveform = typeof onWaveform === 'function' ? onWaveform : null;
+    this._onStatus = typeof onStatus === 'function' ? onStatus : null;
+
+    if (this.isWhisperActive()) {
+      this._startWhisperRecording();
+      return;
+    }
 
     if (!this.SpeechRecognition) {
       this._emitError(
-        'Voice input is not supported in this browser. Please use Google Chrome or Microsoft Edge.'
+        'Voice input is not supported in this browser. Add a free Whisper API key in Settings or use Google Chrome.'
       );
       return;
     }
@@ -55,7 +99,21 @@
     this._startRecognition();
   }
 
-  stopListening() {
+  stopListening(discard = false) {
+    if (this._isWhisperRecording && this._mediaRecorder) {
+      this._discardWhisper = Boolean(discard);
+      this.isListening = false;
+      this._isWhisperRecording = false;
+      try {
+        if (this._mediaRecorder.state !== 'inactive') {
+          this._mediaRecorder.stop();
+        }
+      } catch (_err) {
+        this._stopAudioMeter();
+      }
+      return;
+    }
+
     this._manualStop = true;
     this.isListening = false;
 
@@ -66,6 +124,117 @@
 
     this._teardownRecognition();
     this._stopAudioMeter();
+  }
+
+  async _startWhisperRecording() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+      this._emitError('Audio recording is not supported in this browser.');
+      return;
+    }
+
+    this._manualStop = false;
+    this._discardWhisper = false;
+    this._audioChunks = [];
+    this.isListening = true;
+    this._isWhisperRecording = true;
+
+    if (this._onStatus) this._onStatus('Recording... Tap mic to stop');
+
+    await this._initAudioMeter();
+    if (!this._mediaStream || !this.isListening) {
+      this._isWhisperRecording = false;
+      this.isListening = false;
+      return;
+    }
+
+    try {
+      const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+        ? 'audio/webm;codecs=opus'
+        : MediaRecorder.isTypeSupported('audio/webm')
+          ? 'audio/webm'
+          : '';
+      const recorder = mimeType
+        ? new MediaRecorder(this._mediaStream, { mimeType })
+        : new MediaRecorder(this._mediaStream);
+
+      this._mediaRecorder = recorder;
+
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) {
+          this._audioChunks.push(e.data);
+        }
+      };
+
+      recorder.onstop = async () => {
+        const chunks = this._audioChunks.slice();
+        const shouldDiscard = this._discardWhisper;
+        this._audioChunks = [];
+        this._mediaRecorder = null;
+        this._isWhisperRecording = false;
+        this._stopAudioMeter();
+
+        if (shouldDiscard || chunks.length === 0) {
+          return;
+        }
+
+        const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+        if (blob.size < 500) {
+          this._emitError('Recording too short. Please tap the mic and speak clearly.');
+          return;
+        }
+
+        if (this._onStatus) this._onStatus('Transcribing with Whisper AI...');
+        await this._transcribeWithWhisper(blob);
+      };
+
+      recorder.start(250);
+    } catch (err) {
+      this._isWhisperRecording = false;
+      this.isListening = false;
+      this._stopAudioMeter();
+      this._emitError('Could not start audio recording: ' + (err && err.message ? err.message : 'unknown error'));
+    }
+  }
+
+  async _transcribeWithWhisper(blob) {
+    const { url, model, label } = this._getWhisperEndpoint();
+    const formData = new FormData();
+    formData.append('file', blob, 'speech.webm');
+    formData.append('model', model);
+    formData.append('prompt', 'Sales log in Hindi, English, or Bengali. Items, quantities, rupees, customer names.');
+
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${this.whisperApiKey.trim()}`
+        },
+        body: formData
+      });
+
+      if (!response.ok) {
+        const errText = await response.text().catch(() => '');
+        if (response.status === 401) {
+          this._emitError(`${label}: Invalid API key. Please check your key in Settings.`);
+        } else {
+          this._emitError(`${label} error (${response.status}): ${errText.slice(0, 120) || 'Request failed'}`);
+        }
+        return;
+      }
+
+      const data = await response.json();
+      const text = data && data.text ? String(data.text).trim() : '';
+      if (!text || text.length < this.minTranscriptLength) {
+        this._emitError('Could not hear clearly. Please tap the mic and speak again.');
+        return;
+      }
+
+      if (this._onResult) {
+        this._onResult(text, 0.95);
+      }
+    } catch (err) {
+      this._emitError(`${label} network error. Please check your internet connection.`);
+    }
   }
 
   speak(text) {
@@ -315,7 +484,7 @@
         this.stopListening();
         if (errorCode === 'network') {
           this._emitError(
-            'Network connection issue interrupted voice recognition. Please check your internet and try again.'
+            'Browser speech service is unreachable (network error). Add a free Groq Whisper AI key in Settings, or use Google Chrome.'
           );
         } else {
           this._emitError(

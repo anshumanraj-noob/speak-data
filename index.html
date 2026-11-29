@@ -148,6 +148,26 @@
             </div>
           </div>
 
+          <!-- Voice AI (Whisper) -->
+          <div class="settings-card">
+            <h3 class="settings-section-title">🎙️ Voice AI (Whisper)</h3>
+            <div class="settings-row settings-row-col">
+              <label class="settings-label" for="settings-voice-provider">Speech Engine</label>
+              <span class="settings-desc">Use Whisper AI if browser mic shows network errors (supports Hindi, English, Bengali)</span>
+              <select id="settings-voice-provider" class="bb-input">
+                <option value="auto">Auto (Whisper if key set, else Browser)</option>
+                <option value="groq">Whisper AI — Groq (Free &amp; Fast)</option>
+                <option value="openai">Whisper AI — OpenAI</option>
+                <option value="browser">Browser Built-in Only</option>
+              </select>
+            </div>
+            <div class="settings-row settings-row-col" style="margin-top:14px;">
+              <label class="settings-label" for="settings-whisper-key">Whisper API Key (Groq / OpenAI)</label>
+              <span class="settings-desc">Free key from console.groq.com (starts with gsk_...) or OpenAI (sk-...)</span>
+              <input type="password" id="settings-whisper-key" class="bb-input" placeholder="gsk_... or sk-..." autocomplete="off" />
+            </div>
+          </div>
+
           <!-- Report Defaults -->
           <div class="settings-card">
             <h3 class="settings-section-title">📤 Report Defaults</h3>

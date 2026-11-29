@@ -272,7 +272,16 @@ class SpeakDataStorage {
 
   async getSettings() {
     const record = await this._withStore('config', 'readonly', (store) => store.get('appSettings'));
-    return record ? record.value : { darkTheme: false, defaultWhatsApp: '', defaultEmail: '', gmailScriptUrl: '' };
+    return record
+      ? record.value
+      : {
+          darkTheme: false,
+          defaultWhatsApp: '',
+          defaultEmail: '',
+          gmailScriptUrl: '',
+          voiceProvider: 'auto',
+          whisperApiKey: ''
+        };
   }
 
   async clearDay() {

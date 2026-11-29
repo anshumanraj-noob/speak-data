@@ -308,8 +308,9 @@ class SpeakDataApp {
 
   _toggleMicListening() {
     if (this.speech.isListening) {
+      const isWhisper = this.speech.isWhisperActive();
       this.speech.stopListening();
-      this._setMicUIState(false, 'Tap to speak');
+      this._setMicUIState(false, isWhisper ? 'Transcribing with Whisper AI...' : 'Tap to speak');
       return;
     }
     this._startMainListening();
@@ -317,7 +318,8 @@ class SpeakDataApp {
 
   _startMainListening() {
     const canvas = document.getElementById('waveform-canvas');
-    this._setMicUIState(true, 'Listening...');
+    const isWhisper = this.speech.isWhisperActive();
+    this._setMicUIState(true, isWhisper ? 'Recording... Tap mic to stop' : 'Listening...');
 
     this.speech.startListening(
       (transcript, confidence) => {
@@ -326,27 +328,17 @@ class SpeakDataApp {
         this._handleTranscript(transcript, confidence);
       },
       async (errMsg) => {
-        const isUnclear =
-          typeof errMsg === 'string' &&
-          (errMsg.toLowerCase().includes('unclear') ||
-            errMsg.toLowerCase().includes('could not hear') ||
-            errMsg.toLowerCase().includes('no-speech'));
-
-        if (isUnclear) {
-          this._setMicUIState(true, "I couldn't hear that clearly, please say it again");
-          this.ui.showToast("I couldn't hear that clearly, please say it again", 'error');
-          await this.speech.speak("I couldn't hear that clearly, please say it again");
-          if (!this.speech.isListening) {
-            this._startMainListening();
-          }
-        } else {
-          this._setMicUIState(false, 'Tap to speak');
-          this.ui.showWaveform(canvas, []);
-          this.ui.showToast(errMsg || 'Could not start mic', 'error');
-        }
+        this._setMicUIState(false, 'Tap to speak');
+        this.ui.showWaveform(canvas, []);
+        this.ui.showToast(errMsg || 'Could not start mic', 'error');
       },
       (waveformData) => {
         this.ui.showWaveform(canvas, waveformData);
+      },
+      (statusMsg) => {
+        if (statusMsg) {
+          this._setMicUIState(this.speech.isListening, statusMsg);
+        }
       }
     );
   }
@@ -807,6 +799,12 @@ class SpeakDataApp {
       if (settings && settings.darkTheme) {
         document.documentElement.classList.add('dark-theme');
       }
+      if (settings) {
+        this.speech.configure({
+          voiceProvider: settings.voiceProvider,
+          whisperApiKey: settings.whisperApiKey
+        });
+      }
     } catch (_e) { /* ignore */ }
   }
 
@@ -817,10 +815,14 @@ class SpeakDataApp {
       const waInput = document.getElementById('settings-whatsapp');
       const emailInput = document.getElementById('settings-email');
       const scriptInput = document.getElementById('settings-gmail-script');
+      const providerSelect = document.getElementById('settings-voice-provider');
+      const whisperInput = document.getElementById('settings-whisper-key');
       if (toggle) toggle.checked = !!(settings && settings.darkTheme);
       if (waInput) waInput.value = (settings && settings.defaultWhatsApp) || '';
       if (emailInput) emailInput.value = (settings && settings.defaultEmail) || '';
       if (scriptInput) scriptInput.value = (settings && settings.gmailScriptUrl) || '';
+      if (providerSelect) providerSelect.value = (settings && settings.voiceProvider) || 'auto';
+      if (whisperInput) whisperInput.value = (settings && settings.whisperApiKey) || '';
     } catch (_e) { /* ignore */ }
   }
 
@@ -829,13 +831,21 @@ class SpeakDataApp {
     const waInput = document.getElementById('settings-whatsapp');
     const emailInput = document.getElementById('settings-email');
     const scriptInput = document.getElementById('settings-gmail-script');
+    const providerSelect = document.getElementById('settings-voice-provider');
+    const whisperInput = document.getElementById('settings-whisper-key');
     const settings = {
       darkTheme: toggle ? toggle.checked : false,
       defaultWhatsApp: waInput ? waInput.value.trim() : '',
       defaultEmail: emailInput ? emailInput.value.trim() : '',
-      gmailScriptUrl: scriptInput ? scriptInput.value.trim() : ''
+      gmailScriptUrl: scriptInput ? scriptInput.value.trim() : '',
+      voiceProvider: providerSelect ? providerSelect.value : 'auto',
+      whisperApiKey: whisperInput ? whisperInput.value.trim() : ''
     };
     await this.storage.saveSettings(settings);
+    this.speech.configure({
+      voiceProvider: settings.voiceProvider,
+      whisperApiKey: settings.whisperApiKey
+    });
     document.documentElement.classList.toggle('dark-theme', settings.darkTheme);
     this.ui.showToast('Settings saved! ✓', 'success');
   }
