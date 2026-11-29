@@ -166,35 +166,71 @@
     });
   }
 
-  _buildTextSummary(sales) {
+  _getReportFilename(soldByName) {
+    const now = new Date();
+    const date = now.toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '-');
+    const safeName = String(soldByName || 'Report').replace(/[^a-zA-Z0-9\u0900-\u097F ]/g, '').trim().replace(/\s+/g, '_');
+    return `SpeakData_${safeName}_${date}.xlsx`;
+  }
+
+  _buildWhatsAppNote(sales, soldByName) {
     const list = Array.isArray(sales) ? sales : [];
     const summary = this.formatSummary(list);
-    const today = new Date().toLocaleDateString('en-IN');
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
     const lines = [
-      `SpeakData Daily Sales Report (${today})`,
-      `Total Sales: ${summary.saleCount}`,
-      `Grand Total: ${this._formatINR(summary.grandTotal)}`,
-      `Paid: ${this._formatINR(summary.totalPaid)} | Pending: ${this._formatINR(summary.totalPending)}`,
-      '',
-      'By Customer:'
+      `📊 *Speak Data — Daily Sales Report*`,
+      `👤 *Salesperson:* ${soldByName || 'Unknown'}`,
+      `📅 *Date:* ${dateStr}`,
+      ``,
+      `💰 *Grand Total: ${this._formatINR(summary.grandTotal)}*`,
+      `✅ Paid: ${this._formatINR(summary.totalPaid)}`,
+      `⏳ Pending: ${this._formatINR(summary.totalPending)}`,
+      `🛒 Total Entries: ${summary.saleCount}`,
+      ``,
+      `📎 *Excel report file sent separately — please check your Downloads folder.*`
     ];
-    Object.entries(summary.byCustomer).forEach(([c, s]) => {
-      lines.push(`- ${c}: ${this._formatINR(s.totalAmount)} (Pending: ${this._formatINR(s.pending)})`);
-    });
-    lines.push('', 'By Item:');
-    Object.entries(summary.byItem).forEach(([it, s]) => {
-      lines.push(`- ${it}: ${s.totalQty} pcs = ${this._formatINR(s.totalAmount)}`);
-    });
     return lines.join('\n');
   }
 
-  async sendReport(blob, ownerConfig, sales = []) {
-    const todayIso = new Date().toISOString().slice(0, 10);
-    const ext = blob && blob.type && blob.type.includes('csv') ? 'csv' : 'xlsx';
-    const filename = `SpeakData_Report_${todayIso}.${ext}`;
+  _buildEmailBody(sales, soldByName) {
+    const list = Array.isArray(sales) ? sales : [];
+    const summary = this.formatSummary(list);
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const filename = this._getReportFilename(soldByName);
 
-    // Trigger Excel download
+    const lines = [
+      `Speak Data — Daily Sales Report`,
+      `Salesperson: ${soldByName || 'Unknown'}`,
+      `Date: ${dateStr}`,
+      ``,
+      `Grand Total: ${this._formatINR(summary.grandTotal)}`,
+      `Paid: ${this._formatINR(summary.totalPaid)} | Pending: ${this._formatINR(summary.totalPending)}`,
+      `Total Entries: ${summary.saleCount}`,
+      ``,
+      `By Customer:`,
+      ...Object.entries(summary.byCustomer).map(([c, s]) =>
+        `  - ${c}: ${this._formatINR(s.totalAmount)} (Paid: ${this._formatINR(s.paid)}, Pending: ${this._formatINR(s.pending)})`
+      ),
+      ``,
+      `By Item:`,
+      ...Object.entries(summary.byItem).map(([it, s]) =>
+        `  - ${it}: ${s.totalQty} pcs = ${this._formatINR(s.totalAmount)}`
+      ),
+      ``,
+      `Note: Excel file (${filename}) has been downloaded to your device — please attach it to this email.`
+    ];
+    return lines.join('\n');
+  }
+
+  /**
+   * downloadExcel: Download the Excel blob to the device.
+   * Returns the filename used.
+   */
+  downloadExcel(blob, soldByName) {
+    const filename = this._getReportFilename(soldByName);
     if (typeof document !== 'undefined' && blob) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -205,22 +241,44 @@
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 5000);
     }
+    return filename;
+  }
 
-    const summaryText = this._buildTextSummary(sales);
-    const config = ownerConfig || {};
-
-    if (config.email && typeof window !== 'undefined') {
-      const subject = encodeURIComponent(`Daily Sales Report - ${todayIso}`);
-      const body = encodeURIComponent(`${summaryText}\n\n(Excel file ${filename} downloaded for attachment.)`);
-      window.open(`mailto:${encodeURIComponent(config.email)}?subject=${subject}&body=${body}`, '_blank');
-    } else if (config.whatsapp && typeof window !== 'undefined') {
-      const digits = String(config.whatsapp).replace(/\D/g, '');
-      const phone = digits.length === 10 ? `91${digits}` : digits;
-      const text = encodeURIComponent(summaryText);
-      window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
+  /**
+   * sendViaWhatsApp: Download Excel first, then open WhatsApp with a summary note.
+   */
+  sendViaWhatsApp(blob, phone, sales, soldByName) {
+    const filename = this.downloadExcel(blob, soldByName);
+    const note = this._buildWhatsAppNote(sales, soldByName);
+    const digits = String(phone || '').replace(/\D/g, '');
+    const waPhone = digits.length === 10 ? `91${digits}` : digits;
+    if (waPhone && typeof window !== 'undefined') {
+      window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(note)}`, '_blank');
     }
+    return filename;
+  }
 
-    return { filename, sentAt: new Date().toISOString() };
+  /**
+   * sendViaEmail: Download Excel first, then open mailto with prefilled subject/body.
+   */
+  sendViaEmail(blob, email, sales, soldByName) {
+    const filename = this.downloadExcel(blob, soldByName);
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+    const subject = encodeURIComponent(`Sales Report — ${soldByName || 'Salesperson'} — ${dateStr}`);
+    const body = encodeURIComponent(this._buildEmailBody(sales, soldByName));
+    if (email && typeof window !== 'undefined') {
+      window.open(`mailto:${encodeURIComponent(email)}?subject=${subject}&body=${body}`, '_blank');
+    }
+    return filename;
+  }
+
+  // Legacy sendReport kept for compatibility
+  async sendReport(blob, ownerConfig, sales = [], soldByName = '') {
+    const config = ownerConfig || {};
+    const name = soldByName || (config.soldBy) || 'Report';
+    this.downloadExcel(blob, name);
+    return { filename: this._getReportFilename(name), sentAt: new Date().toISOString() };
   }
 }
 

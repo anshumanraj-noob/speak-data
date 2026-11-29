@@ -538,27 +538,21 @@
 
   showScreen(screenId) {
     const id = this._normalizeId(screenId);
-    if (id === 'mic-view' || id === 'edit-view') {
-      const appScreen = this._getEl('app-screen');
-      const micView = this._getEl('mic-view');
-      const editView = this._getEl('edit-view');
-      const navMic = this._getEl('nav-mic');
-      const navEdit = this._getEl('nav-edit');
+    const views = ['mic-view', 'dashboard-view', 'edit-view', 'settings-view'];
 
+    if (views.includes(id)) {
+      const appScreen = this._getEl('app-screen');
       this.hideAllScreens();
       this._showElement(appScreen);
 
-      if (id === 'mic-view') {
-        this._showElement(micView);
-        this._hideElement(editView);
-        if (navMic) navMic.classList.add('active');
-        if (navEdit) navEdit.classList.remove('active');
-      } else {
-        this._hideElement(micView);
-        this._showElement(editView);
-        if (navMic) navMic.classList.remove('active');
-        if (navEdit) navEdit.classList.add('active');
-      }
+      views.forEach((v) => {
+        const el = this._getEl(v);
+        if (v === id) {
+          this._showElement(el);
+        } else {
+          this._hideElement(el);
+        }
+      });
       return;
     }
 

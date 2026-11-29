@@ -1,4 +1,4 @@
-﻿# 🎤 Speak Data — Voice Sales Logger
+# 🎤 Speak Data — Voice Sales Logger
 
 > **Speak your sales. We handle the rest.**
 

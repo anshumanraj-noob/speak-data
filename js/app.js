@@ -33,6 +33,7 @@
     this._bindNetworkEvents();
     this._bindAppEvents();
     this._updateOfflineBanner();
+    await this._applyStoredSettings();
 
     this.vocabulary = await this.storage.getVocabulary();
     window.SpeakData.vocabulary = this.vocabulary;
@@ -162,12 +163,22 @@
   _bindAppEvents() {
     const micBtn = document.getElementById('mic-btn');
     const navMic = document.getElementById('nav-mic');
+    const navDashboard = document.getElementById('nav-dashboard');
     const navEdit = document.getElementById('nav-edit');
+    const navSettings = document.getElementById('nav-settings');
     const sendReportBtn = document.getElementById('send-report-btn');
+    const editSendReportBtn = document.getElementById('edit-send-report-btn');
+    const dashboardSendReportBtn = document.getElementById('dashboard-send-report-btn');
     const logoutBtn = document.getElementById('logout-btn');
     const editVoiceBtn = document.getElementById('edit-voice-btn');
     const demoBtn = document.getElementById('demo-transcript-btn');
     const demoInput = document.getElementById('demo-transcript-input');
+    const settingsSaveBtn = document.getElementById('settings-save-btn');
+    const darkThemeToggle = document.getElementById('dark-theme-toggle');
+    const reportModalClose = document.getElementById('report-modal-close');
+    const reportWhatsappBtn = document.getElementById('report-whatsapp-btn');
+    const reportEmailBtn = document.getElementById('report-email-btn');
+    const reportSaveBtn = document.getElementById('report-save-btn');
 
     if (micBtn) {
       micBtn.addEventListener('click', () => this._toggleMicListening());
@@ -180,20 +191,40 @@
     if (navMic) {
       navMic.addEventListener('click', () => {
         this.ui.showScreen('mic-view');
+        this._setActiveNav('nav-mic');
+      });
+    }
+
+    if (navDashboard) {
+      navDashboard.addEventListener('click', async () => {
+        this.ui.showScreen('dashboard-view');
+        this._setActiveNav('nav-dashboard');
+        await this._refreshSales();
+        this._renderDashboard();
       });
     }
 
     if (navEdit) {
       navEdit.addEventListener('click', async () => {
         this.ui.showScreen('edit-view');
+        this._setActiveNav('nav-edit');
         await this._refreshSales();
         this._renderEditTable();
       });
     }
 
-    if (sendReportBtn) {
-      sendReportBtn.addEventListener('click', () => this.handleSendReport());
+    if (navSettings) {
+      navSettings.addEventListener('click', () => {
+        this.ui.showScreen('settings-view');
+        this._setActiveNav('nav-settings');
+        this._populateSettingsForm();
+      });
     }
+
+    // All "Send Report" buttons open the same share modal
+    [sendReportBtn, editSendReportBtn, dashboardSendReportBtn].forEach((btn) => {
+      if (btn) btn.addEventListener('click', () => this.showReportShareModal());
+    });
 
     if (logoutBtn) {
       logoutBtn.addEventListener('click', async () => {
@@ -221,14 +252,42 @@
       });
     }
 
-    document.querySelectorAll('.demo-chip').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        const text = chip.getAttribute('data-text');
-        if (text) {
-          this._handleTranscript(text, 0.95);
-        }
+    // Settings: dark theme toggle (live preview)
+    if (darkThemeToggle) {
+      darkThemeToggle.addEventListener('change', () => {
+        document.documentElement.classList.toggle('dark-theme', darkThemeToggle.checked);
       });
-    });
+    }
+
+    // Settings: save
+    if (settingsSaveBtn) {
+      settingsSaveBtn.addEventListener('click', () => this._saveSettings());
+    }
+
+    // Report share modal controls
+    if (reportModalClose) {
+      reportModalClose.addEventListener('click', () => this._hideReportModal());
+    }
+
+    if (reportWhatsappBtn) {
+      reportWhatsappBtn.addEventListener('click', () => this._shareReportViaWhatsApp());
+    }
+
+    if (reportEmailBtn) {
+      reportEmailBtn.addEventListener('click', () => this._shareReportViaEmail());
+    }
+
+    if (reportSaveBtn) {
+      reportSaveBtn.addEventListener('click', () => this._saveReportLocally());
+    }
+
+    // Close modal on backdrop click
+    const reportModal = document.getElementById('report-share-modal');
+    if (reportModal) {
+      reportModal.addEventListener('click', (e) => {
+        if (e.target === reportModal) this._hideReportModal();
+      });
+    }
   }
 
   _setMicUIState(listening, statusText) {
@@ -583,10 +642,182 @@
       this.ui.showToast('No sales to report yet', 'info');
       return;
     }
-    const blob = this.report.generateExcel(sales, this.ownerConfig);
-    await this.report.sendReport(blob, this.ownerConfig, sales);
-    this.ui.showToast('Report sent to the owner.', 'success');
-    await this.speech.speak('Report sent to the owner.');
+    this.showReportShareModal();
+  }
+
+  async showReportShareModal() {
+    const sales = await this.storage.getTodaySales();
+    if (sales.length === 0) {
+      this.ui.showToast('No sales to report yet', 'info');
+      return;
+    }
+    const modal = document.getElementById('report-share-modal');
+    const subtitle = document.getElementById('report-modal-subtitle');
+    if (subtitle) {
+      const name = (this.currentUser && this.currentUser.name) || 'Salesperson';
+      const dateStr = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+      subtitle.textContent = `${name} · ${dateStr} · ${sales.length} entries`;
+    }
+    if (modal) {
+      modal.classList.remove('hidden');
+      modal.style.display = 'flex';
+    }
+  }
+
+  _hideReportModal() {
+    const modal = document.getElementById('report-share-modal');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.style.display = 'none';
+    }
+  }
+
+  async _getReportBlob() {
+    const sales = await this.storage.getTodaySales();
+    return { blob: this.report.generateExcel(sales, this.ownerConfig), sales };
+  }
+
+  async _shareReportViaWhatsApp() {
+    this._hideReportModal();
+    const { blob, sales } = await this._getReportBlob();
+    const settings = await this.storage.getSettings();
+    const ownerPhone = (settings && settings.defaultWhatsApp) || (this.ownerConfig && this.ownerConfig.whatsapp) || '';
+    const soldByName = (this.currentUser && this.currentUser.name) || 'Salesperson';
+    this.report.sendViaWhatsApp(blob, ownerPhone, sales, soldByName);
+    this.ui.showToast('Excel downloaded + WhatsApp opened 📲', 'success');
+  }
+
+  async _shareReportViaEmail() {
+    this._hideReportModal();
+    const { blob, sales } = await this._getReportBlob();
+    const settings = await this.storage.getSettings();
+    const ownerEmail = (settings && settings.defaultEmail) || (this.ownerConfig && this.ownerConfig.email) || '';
+    const soldByName = (this.currentUser && this.currentUser.name) || 'Salesperson';
+    this.report.sendViaEmail(blob, ownerEmail, sales, soldByName);
+    this.ui.showToast('Excel downloaded + Email opened 📧', 'success');
+  }
+
+  async _saveReportLocally() {
+    this._hideReportModal();
+    const { blob, sales } = await this._getReportBlob();
+    const soldByName = (this.currentUser && this.currentUser.name) || 'Salesperson';
+    const filename = this.report.downloadExcel(blob, soldByName);
+    this.ui.showToast(`Saved: ${filename} 💾`, 'success');
+  }
+
+  _setActiveNav(id) {
+    document.querySelectorAll('.nav-btn').forEach((btn) => btn.classList.remove('active'));
+    const active = document.getElementById(id);
+    if (active) active.classList.add('active');
+  }
+
+  _renderDashboard() {
+    const container = document.getElementById('dashboard-content');
+    if (!container) return;
+    const sales = this.todaySales;
+    const summary = this.report.formatSummary(sales);
+    const formatINR = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+
+    const paidPct = summary.grandTotal > 0 ? Math.round((summary.totalPaid / summary.grandTotal) * 100) : 0;
+    const pendingPct = 100 - paidPct;
+
+    const topItems = Object.entries(summary.byItem)
+      .sort((a, b) => b[1].totalAmount - a[1].totalAmount)
+      .slice(0, 5);
+    const topCustomers = Object.entries(summary.byCustomer)
+      .sort((a, b) => b[1].totalAmount - a[1].totalAmount)
+      .slice(0, 5);
+
+    container.innerHTML = `
+      <div class="dash-cards">
+        <div class="dash-card dash-card-primary">
+          <div class="dash-card-label">Grand Total</div>
+          <div class="dash-card-value">${formatINR(summary.grandTotal)}</div>
+          <div class="dash-card-sub">${summary.saleCount} entries today</div>
+        </div>
+        <div class="dash-card dash-card-success">
+          <div class="dash-card-label">✅ Paid</div>
+          <div class="dash-card-value">${formatINR(summary.totalPaid)}</div>
+          <div class="dash-card-sub">${paidPct}% of total</div>
+        </div>
+        <div class="dash-card dash-card-warning">
+          <div class="dash-card-label">⏳ Pending</div>
+          <div class="dash-card-value">${formatINR(summary.totalPending)}</div>
+          <div class="dash-card-sub">${pendingPct}% of total</div>
+        </div>
+      </div>
+
+      <div class="dash-progress-bar-wrap">
+        <div class="dash-progress-labels">
+          <span>Paid ${paidPct}%</span><span>Pending ${pendingPct}%</span>
+        </div>
+        <div class="dash-progress-bar">
+          <div class="dash-progress-fill dash-fill-paid" style="width:${paidPct}%"></div>
+          <div class="dash-progress-fill dash-fill-pending" style="width:${pendingPct}%"></div>
+        </div>
+      </div>
+
+      ${topItems.length > 0 ? `
+      <div class="dash-section">
+        <h3 class="dash-section-title">🛒 Top Items</h3>
+        ${topItems.map(([item, s]) => `
+          <div class="dash-row">
+            <span class="dash-row-label">${item}</span>
+            <span class="dash-row-qty">${s.totalQty} pcs</span>
+            <span class="dash-row-amount">${formatINR(s.totalAmount)}</span>
+          </div>
+        `).join('')}
+      </div>` : ''}
+
+      ${topCustomers.length > 0 ? `
+      <div class="dash-section">
+        <h3 class="dash-section-title">👥 Top Customers</h3>
+        ${topCustomers.map(([cust, s]) => `
+          <div class="dash-row">
+            <span class="dash-row-label">${cust}</span>
+            <span class="dash-row-status ${s.pending > 0 ? 'pending' : 'paid'}">${s.pending > 0 ? '⏳ ' + formatINR(s.pending) + ' due' : '✅ Paid'}</span>
+            <span class="dash-row-amount">${formatINR(s.totalAmount)}</span>
+          </div>
+        `).join('')}
+      </div>` : ''}
+
+      ${sales.length === 0 ? '<p class="dash-empty">No sales yet today. Tap Mic and speak your first sale!</p>' : ''}
+    `;
+  }
+
+  async _applyStoredSettings() {
+    try {
+      const settings = await this.storage.getSettings();
+      if (settings && settings.darkTheme) {
+        document.documentElement.classList.add('dark-theme');
+      }
+    } catch (_e) { /* ignore */ }
+  }
+
+  async _populateSettingsForm() {
+    try {
+      const settings = await this.storage.getSettings();
+      const toggle = document.getElementById('dark-theme-toggle');
+      const waInput = document.getElementById('settings-whatsapp');
+      const emailInput = document.getElementById('settings-email');
+      if (toggle) toggle.checked = !!(settings && settings.darkTheme);
+      if (waInput) waInput.value = (settings && settings.defaultWhatsApp) || '';
+      if (emailInput) emailInput.value = (settings && settings.defaultEmail) || '';
+    } catch (_e) { /* ignore */ }
+  }
+
+  async _saveSettings() {
+    const toggle = document.getElementById('dark-theme-toggle');
+    const waInput = document.getElementById('settings-whatsapp');
+    const emailInput = document.getElementById('settings-email');
+    const settings = {
+      darkTheme: toggle ? toggle.checked : false,
+      defaultWhatsApp: waInput ? waInput.value.trim() : '',
+      defaultEmail: emailInput ? emailInput.value.trim() : ''
+    };
+    await this.storage.saveSettings(settings);
+    document.documentElement.classList.toggle('dark-theme', settings.darkTheme);
+    this.ui.showToast('Settings saved! ✓', 'success');
   }
 
   _startReportScheduler() {

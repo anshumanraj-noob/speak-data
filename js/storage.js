@@ -264,6 +264,17 @@
     };
   }
 
+  async saveSettings(settings) {
+    const record = { key: 'appSettings', value: settings || {} };
+    await this._withStore('config', 'readwrite', (store) => store.put(record));
+    return settings;
+  }
+
+  async getSettings() {
+    const record = await this._withStore('config', 'readonly', (store) => store.get('appSettings'));
+    return record ? record.value : { darkTheme: false, defaultWhatsApp: '', defaultEmail: '' };
+  }
+
   async clearDay() {
     const today = await this.getTodaySales();
     for (const sale of today) {
