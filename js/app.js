@@ -967,44 +967,46 @@ class SpeakDataApp {
         </div>
       </div>
 
-      ${pendingEntries.length > 0 ? `
-      <div class="dash-section">
-        <h3 class="dash-section-title">⏳ Pending Udhar (${pendingEntries.length})</h3>
-        ${pendingEntries.map((entry) => `
-          <div class="dash-row">
-            <div class="dash-row-info">
-              <span class="dash-row-label">${this.ui._escapeHtml(entry.customer || 'Walk-in')}</span>
-              <span class="dash-row-qty">${this.ui._escapeHtml(entry.item || 'Item')} × ${entry.quantity ?? 0}</span>
+      <div class="dash-sections-grid">
+        ${pendingEntries.length > 0 ? `
+        <div class="dash-section">
+          <h3 class="dash-section-title">⏳ Pending Udhar (${pendingEntries.length})</h3>
+          ${pendingEntries.map((entry) => `
+            <div class="dash-row">
+              <div class="dash-row-info">
+                <span class="dash-row-label">${this.ui._escapeHtml(entry.customer || 'Walk-in')}</span>
+                <span class="dash-row-qty">${this.ui._escapeHtml(entry.item || 'Item')} × ${entry.quantity ?? 0}</span>
+              </div>
+              <span class="dash-row-amount">${formatINR(entry.total)}</span>
+              <button type="button" class="dash-mark-done-btn" data-mark-done="${this.ui._escapeHtml(entry.id)}">✓ Done</button>
             </div>
-            <span class="dash-row-amount">${formatINR(entry.total)}</span>
-            <button type="button" class="dash-mark-done-btn" data-mark-done="${this.ui._escapeHtml(entry.id)}">✓ Done</button>
-          </div>
-        `).join('')}
-      </div>` : ''}
+          `).join('')}
+        </div>` : ''}
 
-      ${topItems.length > 0 ? `
-      <div class="dash-section">
-        <h3 class="dash-section-title">🛒 Top Items</h3>
-        ${topItems.map(([item, s]) => `
-          <div class="dash-row">
-            <span class="dash-row-label">${this.ui._escapeHtml(item)}</span>
-            <span class="dash-row-qty">${s.totalQty} pcs</span>
-            <span class="dash-row-amount">${formatINR(s.totalAmount)}</span>
-          </div>
-        `).join('')}
-      </div>` : ''}
+        ${topItems.length > 0 ? `
+        <div class="dash-section">
+          <h3 class="dash-section-title">🛒 Top Items</h3>
+          ${topItems.map(([item, s]) => `
+            <div class="dash-row">
+              <span class="dash-row-label">${this.ui._escapeHtml(item)}</span>
+              <span class="dash-row-qty">${s.totalQty} pcs</span>
+              <span class="dash-row-amount">${formatINR(s.totalAmount)}</span>
+            </div>
+          `).join('')}
+        </div>` : ''}
 
-      ${topCustomers.length > 0 ? `
-      <div class="dash-section">
-        <h3 class="dash-section-title">👥 Top Customers</h3>
-        ${topCustomers.map(([cust, s]) => `
-          <div class="dash-row">
-            <span class="dash-row-label">${this.ui._escapeHtml(cust)}</span>
-            <span class="dash-row-status ${s.pending > 0 ? 'pending' : 'paid'}">${s.pending > 0 ? '⏳ ' + formatINR(s.pending) + ' due' : '✅ Done'}</span>
-            <span class="dash-row-amount">${formatINR(s.totalAmount)}</span>
-          </div>
-        `).join('')}
-      </div>` : ''}
+        ${topCustomers.length > 0 ? `
+        <div class="dash-section">
+          <h3 class="dash-section-title">👥 Top Customers</h3>
+          ${topCustomers.map(([cust, s]) => `
+            <div class="dash-row">
+              <span class="dash-row-label">${this.ui._escapeHtml(cust)}</span>
+              <span class="dash-row-status ${s.pending > 0 ? 'pending' : 'paid'}">${s.pending > 0 ? '⏳ ' + formatINR(s.pending) + ' due' : '✅ Done'}</span>
+              <span class="dash-row-amount">${formatINR(s.totalAmount)}</span>
+            </div>
+          `).join('')}
+        </div>` : ''}
+      </div>
 
       ${sales.length === 0 ? `<p class="dash-empty">No sales ${rangeLabel}.</p>` : ''}
     `;

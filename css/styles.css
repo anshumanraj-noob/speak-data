@@ -2518,3 +2518,63 @@ html.dark-theme .guide-example-box {
   -webkit-overflow-scrolling: touch;
   box-sizing: border-box;
 }
+
+/* ===================================================
+   SPEAK DATA — Desktop / Full-Screen Dashboard Alignment
+   =================================================== */
+@media (min-width: 768px) {
+  #main-content {
+    padding: 20px 28px 90px;
+  }
+
+  #dashboard-view,
+  #edit-view {
+    max-width: 1320px;
+    width: 100%;
+  }
+
+  .dashboard-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+
+  .dash-controls-stack {
+    width: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .dash-cards {
+    gap: 16px;
+  }
+
+  .dash-card {
+    padding: 18px 20px;
+  }
+
+  .dash-card-value {
+    font-size: 26px;
+  }
+}
+
+.dash-sections-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 900px) {
+  .dash-sections-grid {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+
+  .dash-sections-grid .dash-section {
+    margin-bottom: 0;
+    height: 100%;
+  }
+}
