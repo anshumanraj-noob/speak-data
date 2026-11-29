@@ -24,7 +24,7 @@ class SpeakDataSpeech {
 
     this.voiceProvider = 'auto';
     this.whisperApiKey = '';
-    this.muted = false;
+    this.muted = true;
     this.defaultProducts = ['Inverter Stand', 'Fridge Stand'];
     this.defaultCustomers = ['Nirmal Furniture', 'Ashok Furniture', 'Rahim Stores', 'Gupta Electronics'];
     this._mediaRecorder = null;
@@ -252,7 +252,12 @@ class SpeakDataSpeech {
     }
   }
 
-  speak(text) {
+  speak(_text) {
+    // Website voice output disabled — silent mode
+    return Promise.resolve();
+  }
+
+  _unusedSpeak(text) {
     if (this.muted || !text || typeof text !== 'string' || !text.trim()) {
       return Promise.resolve();
     }
