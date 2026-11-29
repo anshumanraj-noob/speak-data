@@ -967,54 +967,74 @@ class SpeakDataUI {
       return;
     }
 
-    const width = target.width || target.clientWidth || 300;
-    const height = target.height || target.clientHeight || 80;
-    if (target.width === 0) {
-      target.width = width;
-    }
-    if (target.height === 0) {
-      target.height = height;
+    const dpr = (typeof window !== 'undefined' && window.devicePixelRatio) || 1;
+    const cssW = target.clientWidth || target.width || 320;
+    const cssH = target.clientHeight || target.height || 72;
+    if (target.width !== Math.round(cssW * dpr) || target.height !== Math.round(cssH * dpr)) {
+      target.width = Math.round(cssW * dpr);
+      target.height = Math.round(cssH * dpr);
     }
 
-    ctx.clearRect(0, 0, width, height);
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, cssW, cssH);
 
     if (!analyserData || !analyserData.length) {
+      this._waveAmp = 0;
+      ctx.restore();
       return;
     }
 
-    const gradient = ctx.createLinearGradient(0, 0, width, 0);
-    gradient.addColorStop(0, '#2563eb');
-    gradient.addColorStop(0.5, '#0ea5e9');
-    gradient.addColorStop(1, '#16a34a');
-    ctx.fillStyle = gradient;
-
-    const barCount = Math.min(40, Math.max(12, Math.floor(width / 10)));
-    const gap = 3;
-    const barWidth = Math.max(2, (width - gap * (barCount - 1)) / barCount);
+    // Compute overall RMS / average energy from analyserData
     const isFloat = typeof Float32Array !== 'undefined' && analyserData instanceof Float32Array;
-    const step = Math.max(1, Math.floor(analyserData.length / barCount));
-
-    for (let i = 0; i < barCount; i++) {
-      const sampleIndex = Math.min(analyserData.length - 1, i * step);
-      const raw = analyserData[sampleIndex];
-      let normalized = isFloat ? Math.abs(raw) : Number(raw) / 255;
-      if (!Number.isFinite(normalized)) {
-        normalized = 0;
-      }
-      normalized = Math.max(0, Math.min(1, normalized));
-
-      const barHeight = Math.max(4, normalized * (height - 8));
-      const x = i * (barWidth + gap);
-      const y = (height - barHeight) / 2;
-
-      if (typeof ctx.roundRect === 'function') {
-        ctx.beginPath();
-        ctx.roundRect(x, y, barWidth, barHeight, Math.min(4, barWidth / 2));
-        ctx.fill();
-      } else {
-        ctx.fillRect(x, y, barWidth, barHeight);
-      }
+    let sum = 0;
+    for (let i = 0; i < analyserData.length; i++) {
+      const raw = analyserData[i];
+      const norm = isFloat ? Math.abs(raw) : Number(raw) / 255;
+      if (Number.isFinite(norm)) sum += Math.min(1, Math.max(0, norm));
     }
+    const rawEnergy = sum / analyserData.length;
+    const targetAmp = Math.min(1, Math.max(0.08, rawEnergy * 2.4));
+    this._waveAmp = this._waveAmp == null ? targetAmp : this._waveAmp * 0.72 + targetAmp * 0.28;
+    this._wavePhase = (this._wavePhase || 0) + 0.14 + this._waveAmp * 0.12;
+
+    const isDark = typeof document !== 'undefined' && document.documentElement.classList.contains('dark-theme');
+    const baseRgb = isDark ? '148, 163, 184' : '100, 116, 139';
+    const midY = cssH / 2;
+    const maxAmp = (cssH / 2) - 8;
+
+    const drawWave = (freq, phaseOffset, ampScale, lineWidth, alpha) => {
+      ctx.beginPath();
+      ctx.strokeStyle = `rgba(${baseRgb}, ${alpha})`;
+      ctx.lineWidth = lineWidth;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      const steps = 64;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const x = t * cssW;
+        // Smooth Hann-like envelope so wave tapers cleanly at both ends
+        const envelope = Math.pow(Math.sin(Math.PI * t), 1.6);
+        const y =
+          midY +
+          Math.sin(t * Math.PI * freq + this._wavePhase + phaseOffset) *
+            envelope *
+            maxAmp *
+            this._waveAmp *
+            ampScale;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    };
+
+    // Three minimalistic monochrome gray Wispr Flow-style wavy ribbons
+    drawWave(4.5, 0, 0.95, 2, 0.88);
+    drawWave(6.5, 1.4, 0.65, 1.4, 0.48);
+    drawWave(3.0, 2.7, 0.45, 1.1, 0.24);
+
+    ctx.restore();
   }
 
   _showDeleteConfirmModal(entry, onConfirmDelete) {
