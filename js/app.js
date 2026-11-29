@@ -1,4 +1,4 @@
-﻿class SpeakDataApp {
+class SpeakDataApp {
   constructor() {
     this.storage = new window.SpeakDataStorage();
     this.speech = new window.SpeakDataSpeech();
@@ -262,6 +262,11 @@
     // Settings: save
     if (settingsSaveBtn) {
       settingsSaveBtn.addEventListener('click', () => this._saveSettings());
+    }
+
+    const copyScriptBtn = document.getElementById('copy-apps-script-btn');
+    if (copyScriptBtn) {
+      copyScriptBtn.addEventListener('click', () => this._copyAppsScriptCode());
     }
 
     // Report share modal controls
@@ -683,8 +688,12 @@
     const settings = await this.storage.getSettings();
     const ownerPhone = (settings && settings.defaultWhatsApp) || (this.ownerConfig && this.ownerConfig.whatsapp) || '';
     const soldByName = (this.currentUser && this.currentUser.name) || 'Salesperson';
-    this.report.sendViaWhatsApp(blob, ownerPhone, sales, soldByName);
-    this.ui.showToast('Excel downloaded + WhatsApp opened 📲', 'success');
+    const res = await this.report.sendViaWhatsApp(blob, ownerPhone, sales, soldByName);
+    if (res && res.method === 'native-share') {
+      this.ui.showToast('Excel file shared!', 'success');
+    } else if (res && res.method === 'wa-link') {
+      this.ui.showToast(`Excel downloaded (${res.filename}) + WhatsApp opened`, 'success');
+    }
   }
 
   async _shareReportViaEmail() {
@@ -692,9 +701,16 @@
     const { blob, sales } = await this._getReportBlob();
     const settings = await this.storage.getSettings();
     const ownerEmail = (settings && settings.defaultEmail) || (this.ownerConfig && this.ownerConfig.email) || '';
+    const gmailScriptUrl = (settings && settings.gmailScriptUrl) || '';
     const soldByName = (this.currentUser && this.currentUser.name) || 'Salesperson';
-    this.report.sendViaEmail(blob, ownerEmail, sales, soldByName);
-    this.ui.showToast('Excel downloaded + Email opened 📧', 'success');
+    const res = await this.report.sendViaEmail(blob, ownerEmail, sales, soldByName, gmailScriptUrl);
+    if (res && res.method === 'apps-script') {
+      this.ui.showToast(`Excel sent to ${ownerEmail} via Gmail!`, 'success');
+    } else if (res && res.method === 'native-share') {
+      this.ui.showToast('Excel file shared!', 'success');
+    } else if (res && res.method === 'mailto') {
+      this.ui.showToast(`Excel downloaded (${res.filename}) + Email opened`, 'success');
+    }
   }
 
   async _saveReportLocally() {
@@ -800,9 +816,11 @@
       const toggle = document.getElementById('dark-theme-toggle');
       const waInput = document.getElementById('settings-whatsapp');
       const emailInput = document.getElementById('settings-email');
+      const scriptInput = document.getElementById('settings-gmail-script');
       if (toggle) toggle.checked = !!(settings && settings.darkTheme);
       if (waInput) waInput.value = (settings && settings.defaultWhatsApp) || '';
       if (emailInput) emailInput.value = (settings && settings.defaultEmail) || '';
+      if (scriptInput) scriptInput.value = (settings && settings.gmailScriptUrl) || '';
     } catch (_e) { /* ignore */ }
   }
 
@@ -810,14 +828,36 @@
     const toggle = document.getElementById('dark-theme-toggle');
     const waInput = document.getElementById('settings-whatsapp');
     const emailInput = document.getElementById('settings-email');
+    const scriptInput = document.getElementById('settings-gmail-script');
     const settings = {
       darkTheme: toggle ? toggle.checked : false,
       defaultWhatsApp: waInput ? waInput.value.trim() : '',
-      defaultEmail: emailInput ? emailInput.value.trim() : ''
+      defaultEmail: emailInput ? emailInput.value.trim() : '',
+      gmailScriptUrl: scriptInput ? scriptInput.value.trim() : ''
     };
     await this.storage.saveSettings(settings);
     document.documentElement.classList.toggle('dark-theme', settings.darkTheme);
     this.ui.showToast('Settings saved! ✓', 'success');
+  }
+
+  async _copyAppsScriptCode() {
+    const code = [
+      'function doPost(e) {',
+      '  var data = JSON.parse(e.postData.contents);',
+      '  var bytes = Utilities.base64Decode(data.xlsxBase64);',
+      '  var blob = Utilities.newBlob(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", data.filename);',
+      '  GmailApp.sendEmail(data.to, data.subject, data.body, { attachments: [blob] });',
+      '  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);',
+      '}'
+    ].join('\n');
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(code);
+        this.ui.showToast('Apps Script code copied! Paste at script.google.com', 'success');
+        return;
+      }
+    } catch (_e) { /* fallback */ }
+    this.ui.showToast('Copy failed — please allow clipboard access', 'error');
   }
 
   _startReportScheduler() {

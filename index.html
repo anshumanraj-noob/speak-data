@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -161,6 +161,16 @@
               <span class="settings-desc">Boss / Owner ka email address</span>
               <input type="email" id="settings-email" class="bb-input" placeholder="boss@example.com" autocomplete="email" />
             </div>
+            <details class="settings-advanced" style="margin-top:14px;">
+              <summary class="settings-advanced-summary">⚡ 1-Click Direct Gmail (.xlsx Attachment) Setup</summary>
+              <p class="settings-desc" style="margin:8px 0;">
+                Paste a Google Apps Script Web App URL to send the real <code>.xlsx</code> file directly via Gmail from any browser (no manual attach needed).
+              </p>
+              <input type="url" id="settings-gmail-script" class="bb-input" placeholder="https://script.google.com/macros/s/.../exec" />
+              <button type="button" id="copy-apps-script-btn" class="bb-btn bb-btn-secondary bb-btn-sm" style="margin-top:8px;">
+                📋 Copy Google Apps Script Code
+              </button>
+            </details>
             <button type="button" id="settings-save-btn" class="bb-btn bb-btn-primary" style="margin-top:16px;width:100%;">
               💾 Save Settings
             </button>

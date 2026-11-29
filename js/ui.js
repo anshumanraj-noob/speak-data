@@ -1,4 +1,4 @@
-﻿class SpeakDataUI {
+class SpeakDataUI {
   constructor(options = {}) {
     this.speech = options.speech || null;
     this._toastTimer = null;

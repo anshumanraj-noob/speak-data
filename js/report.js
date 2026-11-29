@@ -1,4 +1,4 @@
-﻿class SpeakDataReport {
+class SpeakDataReport {
   constructor() {
     this.CURRENCY_FORMAT = '₹#,##0.00';
   }
@@ -173,56 +173,107 @@
     return `SpeakData_${safeName}_${date}.xlsx`;
   }
 
-  _buildWhatsAppNote(sales, soldByName) {
+  _buildTabularTable(sales) {
+    const list = Array.isArray(sales) ? sales : [];
+    const pad = (str, len) => {
+      const s = String(str ?? '');
+      return s.length >= len ? s.slice(0, len) : s + ' '.repeat(len - s.length);
+    };
+    const header = `${pad('#', 3)} | ${pad('Item', 14)} | ${pad('Qty', 4)} | ${pad('Total', 9)} | ${pad('Customer', 12)} | St`;
+    const sep = '-'.repeat(header.length);
+    const rows = list.map((s, idx) => {
+      const no = pad(s.serialNo ?? idx + 1, 3);
+      const item = pad(s.item || '-', 14);
+      const qty = pad(s.quantity ?? 0, 4);
+      const total = pad('Rs.' + (Number(s.total) || 0).toLocaleString('en-IN'), 9);
+      const cust = pad(s.customer || 'Walk-in', 12);
+      const st = s.paymentStatus === 'pending' ? 'DUE' : 'OK';
+      return `${no} | ${item} | ${qty} | ${total} | ${cust} | ${st}`;
+    });
+    return ['```', header, sep, ...rows, '```'].join('\n');
+  }
+
+  _buildWhatsAppNote(sales, soldByName, filename) {
     const list = Array.isArray(sales) ? sales : [];
     const summary = this.formatSummary(list);
     const now = new Date();
-    const dateStr = now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const dateStr = now.toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+    const table = this._buildTabularTable(list);
 
     const lines = [
-      `📊 *Speak Data — Daily Sales Report*`,
-      `👤 *Salesperson:* ${soldByName || 'Unknown'}`,
-      `📅 *Date:* ${dateStr}`,
+      `*Speak Data - Daily Sales Report*`,
+      `Salesperson: *${soldByName || 'Unknown'}*`,
+      `Date: *${dateStr}*`,
       ``,
-      `💰 *Grand Total: ${this._formatINR(summary.grandTotal)}*`,
-      `✅ Paid: ${this._formatINR(summary.totalPaid)}`,
-      `⏳ Pending: ${this._formatINR(summary.totalPending)}`,
-      `🛒 Total Entries: ${summary.saleCount}`,
+      table,
       ``,
-      `📎 *Excel report file sent separately — please check your Downloads folder.*`
+      `*Grand Total: Rs.${Number(summary.grandTotal || 0).toLocaleString('en-IN')}*`,
+      `Paid: Rs.${Number(summary.totalPaid || 0).toLocaleString('en-IN')} | Pending: Rs.${Number(summary.totalPending || 0).toLocaleString('en-IN')}`,
+      `Total Entries: ${summary.saleCount}`,
+      ``,
+      `Excel file downloaded: ${filename || 'report.xlsx'} (attach from Downloads if needed)`
     ];
     return lines.join('\n');
   }
 
-  _buildEmailBody(sales, soldByName) {
+  _buildEmailBody(sales, soldByName, filename) {
     const list = Array.isArray(sales) ? sales : [];
     const summary = this.formatSummary(list);
     const now = new Date();
     const dateStr = now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    const filename = this._getReportFilename(soldByName);
+    const fname = filename || this._getReportFilename(soldByName);
 
     const lines = [
       `Speak Data — Daily Sales Report`,
       `Salesperson: ${soldByName || 'Unknown'}`,
       `Date: ${dateStr}`,
       ``,
-      `Grand Total: ${this._formatINR(summary.grandTotal)}`,
-      `Paid: ${this._formatINR(summary.totalPaid)} | Pending: ${this._formatINR(summary.totalPending)}`,
+      `Grand Total: Rs.${Number(summary.grandTotal || 0).toLocaleString('en-IN')}`,
+      `Paid: Rs.${Number(summary.totalPaid || 0).toLocaleString('en-IN')} | Pending: Rs.${Number(summary.totalPending || 0).toLocaleString('en-IN')}`,
       `Total Entries: ${summary.saleCount}`,
+      ``,
+      `Sales Table:`,
+      ...list.map((s, idx) =>
+        `  ${s.serialNo ?? idx + 1}. ${s.item || '-'} | Qty: ${s.quantity ?? 0} | Rs.${Number(s.total || 0).toLocaleString('en-IN')} | ${s.customer || 'Walk-in'} | ${s.paymentStatus === 'pending' ? 'Pending' : 'Paid'}`
+      ),
       ``,
       `By Customer:`,
       ...Object.entries(summary.byCustomer).map(([c, s]) =>
-        `  - ${c}: ${this._formatINR(s.totalAmount)} (Paid: ${this._formatINR(s.paid)}, Pending: ${this._formatINR(s.pending)})`
+        `  - ${c}: Rs.${Number(s.totalAmount || 0).toLocaleString('en-IN')} (Paid: Rs.${Number(s.paid || 0).toLocaleString('en-IN')}, Pending: Rs.${Number(s.pending || 0).toLocaleString('en-IN')})`
       ),
       ``,
-      `By Item:`,
-      ...Object.entries(summary.byItem).map(([it, s]) =>
-        `  - ${it}: ${s.totalQty} pcs = ${this._formatINR(s.totalAmount)}`
-      ),
-      ``,
-      `Note: Excel file (${filename}) has been downloaded to your device — please attach it to this email.`
+      `Note: Excel file (${fname}) has been downloaded to your device — please attach it to this email.`
     ];
     return lines.join('\n');
+  }
+
+  _createExcelFile(blob, filename) {
+    if (typeof File === 'undefined' || !blob) return null;
+    const mime = blob.type || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    return new File([blob], filename, { type: mime });
+  }
+
+  _canNativeShareFile(file) {
+    return Boolean(
+      file &&
+      typeof navigator !== 'undefined' &&
+      typeof navigator.share === 'function' &&
+      typeof navigator.canShare === 'function' &&
+      navigator.canShare({ files: [file] })
+    );
+  }
+
+  async _blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const res = String(reader.result || '');
+        const idx = res.indexOf(',');
+        resolve(idx >= 0 ? res.slice(idx + 1) : res);
+      };
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
+    });
   }
 
   /**
@@ -245,32 +296,100 @@
   }
 
   /**
-   * sendViaWhatsApp: Download Excel first, then open WhatsApp with a summary note.
+   * sendViaWhatsApp:
+   * 1) Tries Web Share API with the real .xlsx file (works on Android/iOS & supported browsers).
+   * 2) Fallback: Downloads .xlsx + opens WhatsApp with a clean tabular report.
    */
-  sendViaWhatsApp(blob, phone, sales, soldByName) {
-    const filename = this.downloadExcel(blob, soldByName);
-    const note = this._buildWhatsAppNote(sales, soldByName);
+  async sendViaWhatsApp(blob, phone, sales, soldByName) {
+    const filename = this._getReportFilename(soldByName);
+    const file = this._createExcelFile(blob, filename);
+
+    if (this._canNativeShareFile(file)) {
+      try {
+        await navigator.share({
+          title: `Speak Data Report - ${soldByName || 'Salesperson'}`,
+          text: `Daily Sales Report (${soldByName || 'Salesperson'})`,
+          files: [file]
+        });
+        return { method: 'native-share', filename };
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          return { method: 'cancelled', filename };
+        }
+      }
+    }
+
+    this.downloadExcel(blob, soldByName);
+    const note = this._buildWhatsAppNote(sales, soldByName, filename);
     const digits = String(phone || '').replace(/\D/g, '');
     const waPhone = digits.length === 10 ? `91${digits}` : digits;
-    if (waPhone && typeof window !== 'undefined') {
-      window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(note)}`, '_blank');
+    if (typeof window !== 'undefined') {
+      const url = waPhone
+        ? `https://wa.me/${waPhone}?text=${encodeURIComponent(note)}`
+        : `https://wa.me/?text=${encodeURIComponent(note)}`;
+      window.open(url, '_blank');
     }
-    return filename;
+    return { method: 'wa-link', filename };
   }
 
   /**
-   * sendViaEmail: Download Excel first, then open mailto with prefilled subject/body.
+   * sendViaEmail:
+   * 1) If gmailScriptUrl is set + email is provided, sends the real .xlsx attachment via Google Apps Script.
+   * 2) Else tries Web Share API with the real .xlsx file (mobile Gmail).
+   * 3) Fallback: Downloads .xlsx + opens mailto with tabular summary.
    */
-  sendViaEmail(blob, email, sales, soldByName) {
-    const filename = this.downloadExcel(blob, soldByName);
+  async sendViaEmail(blob, email, sales, soldByName, gmailScriptUrl = '') {
+    const filename = this._getReportFilename(soldByName);
     const now = new Date();
     const dateStr = now.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
-    const subject = encodeURIComponent(`Sales Report — ${soldByName || 'Salesperson'} — ${dateStr}`);
-    const body = encodeURIComponent(this._buildEmailBody(sales, soldByName));
-    if (email && typeof window !== 'undefined') {
-      window.open(`mailto:${encodeURIComponent(email)}?subject=${subject}&body=${body}`, '_blank');
+    const subjectText = `Sales Report - ${soldByName || 'Salesperson'} - ${dateStr}`;
+    const bodyText = this._buildEmailBody(sales, soldByName, filename);
+
+    if (gmailScriptUrl && email && typeof fetch === 'function') {
+      try {
+        const base64 = await this._blobToBase64(blob);
+        await fetch(gmailScriptUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            to: email,
+            subject: subjectText,
+            body: bodyText,
+            filename,
+            xlsxBase64: base64
+          })
+        });
+        return { method: 'apps-script', filename };
+      } catch (_err) {
+        // Fall through to native share / mailto
+      }
     }
-    return filename;
+
+    const file = this._createExcelFile(blob, filename);
+    if (this._canNativeShareFile(file)) {
+      try {
+        await navigator.share({
+          title: subjectText,
+          text: bodyText,
+          files: [file]
+        });
+        return { method: 'native-share', filename };
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          return { method: 'cancelled', filename };
+        }
+      }
+    }
+
+    this.downloadExcel(blob, soldByName);
+    const subject = encodeURIComponent(subjectText);
+    const body = encodeURIComponent(bodyText);
+    if (typeof window !== 'undefined') {
+      const target = email ? encodeURIComponent(email) : '';
+      window.open(`mailto:${target}?subject=${subject}&body=${body}`, '_blank');
+    }
+    return { method: 'mailto', filename };
   }
 
   // Legacy sendReport kept for compatibility

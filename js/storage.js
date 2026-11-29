@@ -1,4 +1,4 @@
-﻿class SpeakDataStorage {
+class SpeakDataStorage {
   constructor() {
     this.dbName = 'SpeakDataDB';
     this.dbVersion = 1;
@@ -272,7 +272,7 @@
 
   async getSettings() {
     const record = await this._withStore('config', 'readonly', (store) => store.get('appSettings'));
-    return record ? record.value : { darkTheme: false, defaultWhatsApp: '', defaultEmail: '' };
+    return record ? record.value : { darkTheme: false, defaultWhatsApp: '', defaultEmail: '', gmailScriptUrl: '' };
   }
 
   async clearDay() {
