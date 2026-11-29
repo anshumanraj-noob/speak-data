@@ -272,9 +272,32 @@ class SpeakDataApp {
     }
 
     // Settings: dark theme & mute voice toggles (live preview)
+    const topbarThemeBtn = document.getElementById('topbar-theme-btn');
+    const syncThemeIcon = () => {
+      if (!topbarThemeBtn) return;
+      const isDark = document.documentElement.classList.contains('dark-theme');
+      topbarThemeBtn.textContent = isDark ? '☀️' : '🌙';
+    };
+    syncThemeIcon();
+
+    if (topbarThemeBtn) {
+      topbarThemeBtn.addEventListener('click', async () => {
+        const nextDark = !document.documentElement.classList.contains('dark-theme');
+        document.documentElement.classList.toggle('dark-theme', nextDark);
+        if (darkThemeToggle) darkThemeToggle.checked = nextDark;
+        syncThemeIcon();
+        try {
+          const settings = await this.storage.getSettings();
+          settings.darkTheme = nextDark;
+          await this.storage.saveSettings(settings);
+        } catch (_e) { /* ignore */ }
+      });
+    }
+
     if (darkThemeToggle) {
       darkThemeToggle.addEventListener('change', () => {
         document.documentElement.classList.toggle('dark-theme', darkThemeToggle.checked);
+        syncThemeIcon();
       });
     }
     const muteVoiceToggle = document.getElementById('mute-voice-toggle');
@@ -1006,6 +1029,10 @@ class SpeakDataApp {
       const settings = await this.storage.getSettings();
       if (settings && settings.darkTheme) {
         document.documentElement.classList.add('dark-theme');
+      }
+      const topbarThemeBtn = document.getElementById('topbar-theme-btn');
+      if (topbarThemeBtn) {
+        topbarThemeBtn.textContent = document.documentElement.classList.contains('dark-theme') ? '☀️' : '🌙';
       }
       if (settings) {
         this.defaultProducts = Array.isArray(settings.defaultProducts)

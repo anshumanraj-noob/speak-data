@@ -1,4 +1,4 @@
-const CACHE_NAME = 'speak-data-v14';
+const CACHE_NAME = 'speak-data-v15';
 
 const APP_ASSETS = [
   './',
