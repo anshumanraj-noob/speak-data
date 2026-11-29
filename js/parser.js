@@ -1,4 +1,4 @@
-﻿class SpeakDataParser {
+class SpeakDataParser {
   constructor() {
     this.SMALL_NUMBERS = {
       // English
@@ -1511,7 +1511,9 @@
     const url = useGroq
       ? 'https://api.groq.com/openai/v1/chat/completions'
       : 'https://api.openai.com/v1/chat/completions';
-    const model = useGroq ? 'llama-3.3-70b-versatile' : 'gpt-4o-mini';
+    const models = useGroq
+      ? ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant']
+      : ['gpt-4o-mini'];
 
     const knownItems = Array.isArray(vocabulary.items) ? vocabulary.items : [];
     const knownCustomers = Array.isArray(vocabulary.customers) ? vocabulary.customers : [];
@@ -1519,6 +1521,7 @@
     const systemPrompt = [
       'You are a structured sales-log extractor for an Indian shopkeeper app (Speak Data).',
       'The user speaks in Hindi (often transcribed in Devanagari), Hinglish, Bengali, or English.',
+      'Speech-to-text often mixes Hindi & English or mishears words (e.g. "bika" -> "by का" / "बाय का", "Ashok" -> "अशोक", "ke hisaab se" -> "के हिसाब से").',
       'Return ONLY a valid JSON object.',
       '',
       'If the user is asking to EDIT or DELETE an existing row (e.g., "change row 3 price to 1200", "delete row 2", "row 1 quantity 5 karo"):',
@@ -1528,12 +1531,18 @@
       'Return: {"isEditCommand": false, "item": <string|null>, "quantity": <number|null>, "pricePerUnit": <number|null>, "customer": <string|null>, "paymentStatus": "paid"|"pending"}',
       '',
       'STRICT RULES:',
-      '1. Always write "item" and "customer" in clean Title-Case English (transliterate Devanagari/Bengali, e.g. "इन्वर्टर स्टेंड" -> "Inverter Stand", "निर्मल फरनीचर्स" -> "Nirmal Furniture", "रहीम स्टोर्स" -> "Rahim Stores").',
-      '2. Match against knownItems / knownCustomers if phonetically similar (e.g. if "Nirmal Furniture" is in knownCustomers and user said "निर्मल फरनीचर्स", use "Nirmal Furniture").',
-      '3. NEVER include filler words like "ko", "ke", "se", "piece", "pcs", "bika", "sold", "aaj", "mera", "rupaye", "each" inside item or customer.',
-      '4. If customer name is NOT clearly mentioned, set "customer" to null (do NOT invent or put random words like "aaj mera").',
-      '5. If user gives total price instead of per-unit price (e.g. "10 piece total 5000"), compute pricePerUnit = 500. If user says "10 piece 5000 each/wala/rate", pricePerUnit = 5000.',
-      '6. paymentStatus: "pending" if words like pending/baki/udhar/credit/due/baaki are mentioned, otherwise "paid".'
+      '1. Always write "item" and "customer" in clean Title-Case English (transliterate Devanagari/Bengali: "इन्वर्टर स्टेंड" -> "Inverter Stand", "अशोक furniture" -> "Ashok Furniture", "निर्मल फरनीचर्स" -> "Nirmal Furniture").',
+      '2. Match against knownItems / knownCustomers if phonetically similar.',
+      '3. NEVER include filler/ASR-noise words like "ko", "ke", "se", "piece", "pcs", "bika", "by का", "sold", "ke hisaab se", "wala", "rupaye", "each", "uska", "ho chuka hai" inside item or customer.',
+      '4. If customer name is NOT clearly mentioned, set "customer" to null.',
+      '5. "ke hisaab se" / "each" / "per piece" / "wala" / "rate" means pricePerUnit. If user says "total 5000" for 10 pcs, divide to get pricePerUnit = 500.',
+      '6. paymentStatus: "pending" if words like pending/baki/udhar/credit/due/baaki/baki hai are mentioned; "paid" if paid/ho chuka hai/mil gaya/de diya/cash or default.',
+      '',
+      'EXAMPLES:',
+      'Input: "365 inverter stand by का अशोक furniture को ₹1,000 के हिसाब से payment उसका हो चुका है"',
+      'Output: {"isEditCommand":false,"item":"Inverter Stand","quantity":365,"pricePerUnit":1000,"customer":"Ashok Furniture","paymentStatus":"paid"}',
+      'Input: "दस पीस बैटरी निर्मल फरनीचर्स को पांच सौ रुपये वाले बाकी है"',
+      'Output: {"isEditCommand":false,"item":"Battery","quantity":10,"pricePerUnit":500,"customer":"Nirmal Furniture","paymentStatus":"pending"}'
     ].join('\n');
 
     const userPrompt = JSON.stringify({
@@ -1542,53 +1551,59 @@
       knownCustomers
     });
 
-    try {
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${key}`
-        },
-        body: JSON.stringify({
-          model,
-          temperature: 0,
-          response_format: { type: 'json_object' },
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: userPrompt }
-          ]
-        })
-      });
+    for (const model of models) {
+      try {
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${key}`
+          },
+          body: JSON.stringify({
+            model,
+            temperature: 0,
+            response_format: { type: 'json_object' },
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: userPrompt }
+            ]
+          })
+        });
 
-      if (!response.ok) return null;
-      const data = await response.json();
-      const rawContent = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-      if (!rawContent) return null;
+        if (!response.ok) {
+          console.warn(`[SpeakData AI] ${model} failed with status ${response.status}`);
+          continue;
+        }
+        const data = await response.json();
+        const rawContent = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+        if (!rawContent) continue;
 
-      const parsed = JSON.parse(rawContent);
-      if (parsed && parsed.isEditCommand) {
+        const parsed = JSON.parse(rawContent);
+        if (parsed && parsed.isEditCommand) {
+          return {
+            isEditCommand: true,
+            type: parsed.type === 'delete' ? 'delete' : 'edit',
+            row: Number(parsed.row) || 1,
+            field: parsed.field || 'pricePerUnit',
+            value: parsed.value
+          };
+        }
+
+        const qty = Number(parsed.quantity);
+        const price = Number(parsed.pricePerUnit);
         return {
-          isEditCommand: true,
-          type: parsed.type === 'delete' ? 'delete' : 'edit',
-          row: Number(parsed.row) || 1,
-          field: parsed.field || 'pricePerUnit',
-          value: parsed.value
+          isEditCommand: false,
+          item: parsed.item ? String(parsed.item).trim() : null,
+          quantity: Number.isFinite(qty) && qty > 0 ? qty : null,
+          pricePerUnit: Number.isFinite(price) && price > 0 ? price : null,
+          customer: parsed.customer ? String(parsed.customer).trim() : null,
+          paymentStatus: parsed.paymentStatus === 'pending' ? 'pending' : 'paid'
         };
+      } catch (err) {
+        console.warn(`[SpeakData AI] ${model} error:`, err);
       }
-
-      const qty = Number(parsed.quantity);
-      const price = Number(parsed.pricePerUnit);
-      return {
-        isEditCommand: false,
-        item: parsed.item ? String(parsed.item).trim() : null,
-        quantity: Number.isFinite(qty) && qty > 0 ? qty : null,
-        pricePerUnit: Number.isFinite(price) && price > 0 ? price : null,
-        customer: parsed.customer ? String(parsed.customer).trim() : null,
-        paymentStatus: parsed.paymentStatus === 'pending' ? 'pending' : 'paid'
-      };
-    } catch (_err) {
-      return null;
     }
+    return null;
   }
 }
 

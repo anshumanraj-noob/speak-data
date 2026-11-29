@@ -201,7 +201,10 @@ class SpeakDataSpeech {
     const formData = new FormData();
     formData.append('file', blob, 'speech.webm');
     formData.append('model', model);
-    formData.append('prompt', 'Sales log in Hindi, English, or Bengali. Items, quantities, rupees, customer names.');
+    formData.append(
+      'prompt',
+      'Inverter stand bika, Ashok Furniture ko, 1000 rupaye ke hisaab se, payment ho chuka hai. Battery sold to Nirmal Furniture, payment pending.'
+    );
 
     try {
       const response = await fetch(url, {
