@@ -359,15 +359,36 @@ class SpeakDataApp {
       transcriptEl.style.display = 'block';
     }
 
-    // Check if it's a voice edit/delete command
-    const editCmd = this.parser.parseEditCommand(clean);
-    if (editCmd) {
-      await this._executeVoiceEditCommand(editCmd);
-      return;
+    // Try AI smart parser first when Groq/OpenAI key is available
+    let parsed = null;
+    if (this.speech && this.speech.isWhisperActive()) {
+      this._setMicUIState(false, 'Understanding sale with AI...');
+      const aiResult = await this.parser.parseWithAI(clean, this.vocabulary, {
+        apiKey: this.speech.whisperApiKey,
+        provider: this.speech.voiceProvider
+      });
+      this._setMicUIState(false, 'Tap to speak');
+      if (aiResult) {
+        if (aiResult.isEditCommand) {
+          await this._executeVoiceEditCommand(aiResult);
+          return;
+        }
+        parsed = aiResult;
+      }
     }
 
-    // Parse as a new sale
-    const parsed = this.parser.parse(clean, this.vocabulary);
+    if (!parsed) {
+      // Check if it's a voice edit/delete command
+      const editCmd = this.parser.parseEditCommand(clean);
+      if (editCmd) {
+        await this._executeVoiceEditCommand(editCmd);
+        return;
+      }
+
+      // Parse as a new sale with local regex/vocabulary parser
+      parsed = this.parser.parse(clean, this.vocabulary);
+    }
+
     parsed.narration = clean;
 
     await this._resolveMissingAndUnusual(parsed);

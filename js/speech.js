@@ -1,4 +1,4 @@
-﻿class SpeakDataSpeech {
+class SpeakDataSpeech {
   constructor() {
     this.SpeechRecognition =
       window.SpeechRecognition || window.webkitSpeechRecognition || null;

@@ -1495,6 +1495,101 @@
 
     return null;
   }
+
+  /**
+   * Use Groq / OpenAI LLM to accurately parse multilingual / Devanagari / Bengali / Hinglish
+   * sales transcripts into clean English structured fields, matching known vocabulary.
+   */
+  async parseWithAI(transcript, vocabulary = {}, { apiKey = '', provider = 'auto' } = {}) {
+    const clean = String(transcript || '').trim();
+    const key = String(apiKey || '').trim();
+    if (!clean || !key || provider === 'browser') {
+      return null;
+    }
+
+    const useGroq = provider === 'groq' || (provider === 'auto' && key.startsWith('gsk_'));
+    const url = useGroq
+      ? 'https://api.groq.com/openai/v1/chat/completions'
+      : 'https://api.openai.com/v1/chat/completions';
+    const model = useGroq ? 'llama-3.3-70b-versatile' : 'gpt-4o-mini';
+
+    const knownItems = Array.isArray(vocabulary.items) ? vocabulary.items : [];
+    const knownCustomers = Array.isArray(vocabulary.customers) ? vocabulary.customers : [];
+
+    const systemPrompt = [
+      'You are a structured sales-log extractor for an Indian shopkeeper app (Speak Data).',
+      'The user speaks in Hindi (often transcribed in Devanagari), Hinglish, Bengali, or English.',
+      'Return ONLY a valid JSON object.',
+      '',
+      'If the user is asking to EDIT or DELETE an existing row (e.g., "change row 3 price to 1200", "delete row 2", "row 1 quantity 5 karo"):',
+      'Return: {"isEditCommand": true, "type": "edit"|"delete", "row": <number>, "field": "item"|"quantity"|"pricePerUnit"|"customer"|"paymentStatus", "value": <string or number>}',
+      '',
+      'Otherwise, extract a SALE entry:',
+      'Return: {"isEditCommand": false, "item": <string|null>, "quantity": <number|null>, "pricePerUnit": <number|null>, "customer": <string|null>, "paymentStatus": "paid"|"pending"}',
+      '',
+      'STRICT RULES:',
+      '1. Always write "item" and "customer" in clean Title-Case English (transliterate Devanagari/Bengali, e.g. "इन्वर्टर स्टेंड" -> "Inverter Stand", "निर्मल फरनीचर्स" -> "Nirmal Furniture", "रहीम स्टोर्स" -> "Rahim Stores").',
+      '2. Match against knownItems / knownCustomers if phonetically similar (e.g. if "Nirmal Furniture" is in knownCustomers and user said "निर्मल फरनीचर्स", use "Nirmal Furniture").',
+      '3. NEVER include filler words like "ko", "ke", "se", "piece", "pcs", "bika", "sold", "aaj", "mera", "rupaye", "each" inside item or customer.',
+      '4. If customer name is NOT clearly mentioned, set "customer" to null (do NOT invent or put random words like "aaj mera").',
+      '5. If user gives total price instead of per-unit price (e.g. "10 piece total 5000"), compute pricePerUnit = 500. If user says "10 piece 5000 each/wala/rate", pricePerUnit = 5000.',
+      '6. paymentStatus: "pending" if words like pending/baki/udhar/credit/due/baaki are mentioned, otherwise "paid".'
+    ].join('\n');
+
+    const userPrompt = JSON.stringify({
+      transcript: clean,
+      knownItems,
+      knownCustomers
+    });
+
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${key}`
+        },
+        body: JSON.stringify({
+          model,
+          temperature: 0,
+          response_format: { type: 'json_object' },
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt }
+          ]
+        })
+      });
+
+      if (!response.ok) return null;
+      const data = await response.json();
+      const rawContent = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+      if (!rawContent) return null;
+
+      const parsed = JSON.parse(rawContent);
+      if (parsed && parsed.isEditCommand) {
+        return {
+          isEditCommand: true,
+          type: parsed.type === 'delete' ? 'delete' : 'edit',
+          row: Number(parsed.row) || 1,
+          field: parsed.field || 'pricePerUnit',
+          value: parsed.value
+        };
+      }
+
+      const qty = Number(parsed.quantity);
+      const price = Number(parsed.pricePerUnit);
+      return {
+        isEditCommand: false,
+        item: parsed.item ? String(parsed.item).trim() : null,
+        quantity: Number.isFinite(qty) && qty > 0 ? qty : null,
+        pricePerUnit: Number.isFinite(price) && price > 0 ? price : null,
+        customer: parsed.customer ? String(parsed.customer).trim() : null,
+        paymentStatus: parsed.paymentStatus === 'pending' ? 'pending' : 'paid'
+      };
+    } catch (_err) {
+      return null;
+    }
+  }
 }
 
 if (typeof window !== 'undefined') {
