@@ -2753,3 +2753,61 @@ html.dark-theme .text-size-control {
 html[data-text-size="custom"] #main-content {
   zoom: var(--user-text-scale, 1);
 }
+
+/* Gray slider track & subtle gray center/step ticks */
+.text-size-control {
+  position: relative;
+}
+
+.text-size-slider {
+  height: 3px;
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    transparent 49%,
+    #94a3b8 49%,
+    #94a3b8 51%,
+    transparent 51%,
+    transparent 100%
+  ),
+  #94a3b8;
+  background-size: 100% 12px, 100% 3px;
+  background-position: center center, center center;
+  background-repeat: no-repeat;
+}
+
+.text-size-slider::-webkit-slider-thumb {
+  background: #64748b;
+  border: 3px solid #ffffff;
+}
+
+.text-size-slider::-moz-range-thumb {
+  background: #64748b;
+  border: 3px solid #ffffff;
+}
+
+html.dark-theme .text-size-slider {
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    transparent 49%,
+    #64748b 49%,
+    #64748b 51%,
+    transparent 51%,
+    transparent 100%
+  ),
+  #64748b;
+  background-size: 100% 12px, 100% 3px;
+  background-position: center center, center center;
+  background-repeat: no-repeat;
+}
+
+html.dark-theme .text-size-slider::-webkit-slider-thumb {
+  background: #cbd5e1;
+  border-color: #1e293b;
+}
+
+html.dark-theme .text-size-slider::-moz-range-thumb {
+  background: #cbd5e1;
+  border-color: #1e293b;
+}

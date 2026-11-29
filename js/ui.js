@@ -554,7 +554,7 @@ class SpeakDataUI {
 
       const topbar = typeof document !== 'undefined' ? document.querySelector('.app-topbar') : null;
       if (topbar) {
-        topbar.style.display = (id === 'dashboard-view' || id === 'edit-view') ? 'none' : 'flex';
+        topbar.style.display = id === 'mic-view' ? 'flex' : 'none';
       }
 
       views.forEach((v) => {
