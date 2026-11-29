@@ -29,24 +29,34 @@
   <div id="app-screen" class="hidden">
     <nav id="sidebar" aria-label="Main Navigation">
       <button type="button" id="nav-mic" class="nav-btn active" aria-label="Mic home screen">
-        <span class="nav-icon" aria-hidden="true">🎤</span>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        </span>
         <span class="nav-label">Mic</span>
       </button>
       <button type="button" id="nav-dashboard" class="nav-btn" aria-label="Dashboard">
-        <span class="nav-icon" aria-hidden="true">📊</span>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </span>
         <span class="nav-label">Dashboard</span>
       </button>
       <button type="button" id="nav-edit" class="nav-btn" aria-label="Edit sales table">
-        <span class="nav-icon" aria-hidden="true">✏️</span>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </span>
         <span class="nav-label">Edit</span>
       </button>
       <button type="button" id="nav-settings" class="nav-btn" aria-label="Settings">
-        <span class="nav-icon" aria-hidden="true">⚙️</span>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        </span>
         <span class="nav-label">Settings</span>
       </button>
       <div class="nav-spacer"></div>
       <button type="button" id="logout-btn" class="nav-btn nav-btn-logout" aria-label="Logout">
-        <span class="nav-icon" aria-hidden="true">🚪</span>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </span>
         <span class="nav-label">Exit</span>
       </button>
     </nav>
@@ -54,12 +64,14 @@
     <main id="main-content">
       <header class="app-topbar">
         <div class="app-brand">
-          <span class="app-brand-logo" aria-hidden="true">🎙️</span>
+          <span class="app-brand-logo" aria-hidden="true">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          </span>
           <span class="app-brand-name">Speak Data</span>
           <span class="app-brand-badge">v2</span>
         </div>
         <button type="button" id="topbar-theme-btn" class="topbar-icon-btn" aria-label="Toggle dark mode" title="Toggle Dark/Light Theme">
-          🌙
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
         </button>
       </header>
 
@@ -84,7 +96,7 @@
 
         <!-- Quick Voice Simulator for testing without a microphone -->
         <details class="demo-voice-box">
-          <summary>🧪 Test / Type a spoken sentence</summary>
+          <summary><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg> Test / Type a spoken sentence</summary>
           <div class="demo-voice-row">
             <input
               type="text"
@@ -100,7 +112,7 @@
         <div class="sales-section-header">
           <h2>Today's Sales <span id="mic-today-date" class="mic-date-pill"></span></h2>
           <button type="button" id="send-report-btn" class="bb-btn bb-btn-success" aria-label="Send daily report">
-            📤 Send Report
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Send Report
           </button>
         </div>
 
@@ -115,7 +127,7 @@
       <!-- Dashboard View -->
       <section id="dashboard-view" class="hidden" aria-label="Sales Dashboard">
         <div class="dashboard-header">
-          <h2>📊 Dashboard</h2>
+          <h2><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> Dashboard</h2>
           <div class="edit-header-actions">
             <select id="dash-range-filter" class="bb-filter-select" aria-label="Dashboard date range">
               <option value="today">Today</option>
@@ -126,7 +138,7 @@
             </select>
             <input type="date" id="dash-date-picker" class="bb-filter-date" aria-label="Pick dashboard date" />
             <button type="button" id="dashboard-send-report-btn" class="bb-btn bb-btn-success bb-btn-sm">
-              📤 Send Report
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Send Report
             </button>
           </div>
         </div>
@@ -137,13 +149,13 @@
       <section id="edit-view" class="hidden" aria-label="Edit Today's Sales">
         <div class="edit-header">
           <div class="sales-section-header" style="margin-top:0;">
-            <h2>📝 Sales Ledger</h2>
+            <h2><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Sales Ledger</h2>
             <div class="edit-header-actions">
               <button type="button" id="edit-voice-btn" class="bb-btn bb-btn-primary bb-btn-sm" aria-label="Voice edit a row">
-                🎤 Voice Edit
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg> Voice Edit
               </button>
               <button type="button" id="edit-send-report-btn" class="bb-btn bb-btn-success bb-btn-sm" aria-label="Send daily report">
-                📤 Send Report
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Send Report
               </button>
             </div>
           </div>
@@ -164,7 +176,7 @@
               aria-label="Search sales"
             />
             <button type="button" id="edit-pending-filter" class="bb-filter-pill" aria-pressed="false">
-              ⏳ Pending Only
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Pending Only
             </button>
           </div>
           <p class="edit-hint">Tap Item, Qty, Price, Total, Customer, or Payment to edit. Or tap Voice Edit and say "change row 3 price to 1,200".</p>
@@ -175,13 +187,13 @@
       <!-- Settings View -->
       <section id="settings-view" class="hidden" aria-label="Settings">
         <div class="settings-header">
-          <h2>⚙️ Settings</h2>
+          <h2><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg> Settings</h2>
         </div>
         <div class="settings-content">
 
           <!-- Appearance -->
           <div class="settings-card">
-            <h3 class="settings-section-title">🎨 Appearance</h3>
+            <h3 class="settings-section-title">Appearance</h3>
             <div class="settings-row">
               <div class="settings-row-info">
                 <span class="settings-label">Dark Theme</span>
@@ -206,7 +218,7 @@
 
           <!-- Default Products -->
           <div class="settings-card">
-            <h3 class="settings-section-title">📦 Default Products</h3>
+            <h3 class="settings-section-title">Default Products</h3>
             <p class="settings-desc" style="margin:0 0 10px 0;">
               Add your business products here. AI &amp; Edit tab will use these tags to recognize and select items accurately.
             </p>
@@ -225,7 +237,7 @@
 
           <!-- Default Customers -->
           <div class="settings-card">
-            <h3 class="settings-section-title">👥 Default Customers</h3>
+            <h3 class="settings-section-title">Default Customers</h3>
             <p class="settings-desc" style="margin:0 0 10px 0;">
               Add regular customers/vendors here. AI &amp; Edit tab will use these tags to recognize and select names accurately.
             </p>
@@ -244,7 +256,7 @@
 
           <!-- Voice AI (Whisper) -->
           <div class="settings-card">
-            <h3 class="settings-section-title">🎙️ Voice AI (Whisper)</h3>
+            <h3 class="settings-section-title">Voice AI (Whisper)</h3>
             <div class="settings-row settings-row-col">
               <label class="settings-label" for="settings-voice-provider">Speech Engine</label>
               <span class="settings-desc">Use Whisper AI if browser mic shows network errors (supports Hindi, English, Bengali)</span>
@@ -264,7 +276,7 @@
 
           <!-- Report Defaults -->
           <div class="settings-card">
-            <h3 class="settings-section-title">📤 Report Defaults</h3>
+            <h3 class="settings-section-title">Report Defaults</h3>
             <div class="settings-row settings-row-col">
               <label class="settings-label" for="settings-whatsapp">Default WhatsApp Number</label>
               <span class="settings-desc">Boss / Owner ka WhatsApp number (with country code, e.g. +919876543210)</span>
@@ -286,13 +298,13 @@
               </button>
             </details>
             <button type="button" id="settings-save-btn" class="bb-btn bb-btn-primary" style="margin-top:16px;width:100%;">
-              💾 Save Settings
+              Save Settings
             </button>
           </div>
 
           <!-- About -->
           <div class="settings-card">
-            <h3 class="settings-section-title">ℹ️ About</h3>
+            <h3 class="settings-section-title">About</h3>
             <p class="settings-desc" style="margin:0;">
               <strong>Speak Data</strong> v2.0.0<br/>
               Voice-first sales logger for field teams.<br/>
@@ -309,21 +321,21 @@
   <div id="report-share-modal" class="hidden" role="dialog" aria-modal="true" aria-label="Send Report">
     <div class="bb-modal-backdrop">
       <div class="bb-modal-box">
-        <h2 class="bb-modal-title">📤 Send Report</h2>
+        <h2 class="bb-modal-title">Send Report</h2>
         <p class="bb-modal-subtitle" id="report-modal-subtitle"></p>
         <div class="report-share-options">
           <button type="button" id="report-whatsapp-btn" class="report-share-btn report-share-wa">
-            <span class="report-share-icon">💬</span>
+            <span class="report-share-icon"><svg class="ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg></span>
             <span class="report-share-label">WhatsApp</span>
             <span class="report-share-sub">Excel file</span>
           </button>
           <button type="button" id="report-email-btn" class="report-share-btn report-share-email">
-            <span class="report-share-icon">📧</span>
+            <span class="report-share-icon"><svg class="ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span>
             <span class="report-share-label">Email</span>
             <span class="report-share-sub">Excel file</span>
           </button>
           <button type="button" id="report-save-btn" class="report-share-btn report-share-save">
-            <span class="report-share-icon">💾</span>
+            <span class="report-share-icon"><svg class="ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
             <span class="report-share-label">Save</span>
             <span class="report-share-sub">Download Excel</span>
           </button>
