@@ -1073,17 +1073,26 @@ class SpeakDataUI {
     const grandTotal = list.reduce((sum, entry) => sum + (Number(entry && entry.total) || 0), 0);
 
     const rowsHtml = list.length === 0
-      ? '<tr><td colspan="9" class="bb-empty-state">No sales yet</td></tr>'
+      ? '<tr><td colspan="10" class="bb-empty-state">No sales yet</td></tr>'
       : list
           .map((entry, idx) => {
             const serial = entry.serialNo ?? (idx + 1);
-            const item = this._escapeHtml(entry.item || '');
+            const rawItem = entry.item || '';
+            const item = this._escapeHtml(rawItem);
             const qty = entry.quantity ?? 0;
             const price = entry.pricePerUnit ?? 0;
             const total = entry.total ?? 0;
-            const customer = this._escapeHtml(entry.customer || '');
+            const rawCustomer = entry.customer || 'Walk-in';
+            const customer = this._escapeHtml(rawCustomer);
             const payment = entry.paymentStatus === 'pending' ? 'pending' : 'paid';
             const soldBy = this._escapeHtml(entry.soldBy || '');
+            const rawNarration = String(entry.narration || '').trim();
+            const narrationHtml = rawNarration
+              ? `<div class="bb-narration-wrap" data-expanded="false">
+                   <span class="bb-narration-text">${this._escapeHtml(rawNarration)}</span>
+                   <button type="button" class="bb-narration-toggle" data-action="toggle-narration">Expand</button>
+                 </div>`
+              : '<span class="muted">—</span>';
             const editedBadge = entry.edited
               ? '<span class="bb-badge bb-badge-edited">edited</span>'
               : '';
@@ -1092,7 +1101,17 @@ class SpeakDataUI {
             return `
               <tr data-id="${rowId}">
                 <td>#${this._escapeHtml(serial)} ${editedBadge}</td>
-                <td>${item}</td>
+                <td>
+                  <button
+                    type="button"
+                    class="bb-editable-btn bb-editable-text"
+                    data-action="edit-cell"
+                    data-type="text"
+                    data-id="${rowId}"
+                    data-field="item"
+                    data-raw="${item}"
+                  >${item || 'Item'}</button>
+                </td>
                 <td>
                   <button
                     type="button"
@@ -1123,7 +1142,17 @@ class SpeakDataUI {
                     data-raw="${this._escapeHtml(total)}"
                   >${this.formatCurrency(total)}</button>
                 </td>
-                <td>${customer}</td>
+                <td>
+                  <button
+                    type="button"
+                    class="bb-editable-btn bb-editable-text"
+                    data-action="edit-cell"
+                    data-type="text"
+                    data-id="${rowId}"
+                    data-field="customer"
+                    data-raw="${customer}"
+                  >${customer}</button>
+                </td>
                 <td>
                   <select
                     class="bb-payment-select bb-badge-${payment}"
@@ -1136,6 +1165,7 @@ class SpeakDataUI {
                   </select>
                 </td>
                 <td>${soldBy}</td>
+                <td class="bb-narration-td">${narrationHtml}</td>
                 <td>
                   <button
                     type="button"
@@ -1164,6 +1194,7 @@ class SpeakDataUI {
               <th>Customer</th>
               <th>Payment</th>
               <th>Sold By</th>
+              <th>Narration</th>
               <th>Delete</th>
             </tr>
           </thead>
@@ -1173,7 +1204,7 @@ class SpeakDataUI {
           <tfoot>
             <tr>
               <td colspan="4">Grand Total</td>
-              <td colspan="5">${this.formatCurrency(grandTotal)}</td>
+              <td colspan="6">${this.formatCurrency(grandTotal)}</td>
             </tr>
           </tfoot>
         </table>
@@ -1210,24 +1241,38 @@ class SpeakDataUI {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-id');
         const field = btn.getAttribute('data-field');
-        const rawValue = Number(btn.getAttribute('data-raw'));
+        const isText = btn.getAttribute('data-type') === 'text';
+        const rawStr = btn.getAttribute('data-raw') || '';
+        const rawValue = isText ? rawStr : Number(rawStr);
         const td = btn.parentElement;
         if (!td || td.querySelector('input')) {
           return;
         }
 
         const input = document.createElement('input');
-        input.type = 'number';
-        input.step = 'any';
-        input.min = '0';
-        input.className = 'bb-cell-input';
-        input.value = Number.isFinite(rawValue) ? String(rawValue) : '0';
+        if (isText) {
+          input.type = 'text';
+          input.className = 'bb-cell-input bb-cell-input-text';
+          input.value = rawStr;
+        } else {
+          input.type = 'number';
+          input.step = 'any';
+          input.min = '0';
+          input.className = 'bb-cell-input';
+          input.value = Number.isFinite(rawValue) ? String(rawValue) : '0';
+        }
 
         let finished = false;
         const restoreButton = (newVal) => {
-          const val = Number.isFinite(newVal) ? newVal : rawValue;
-          btn.setAttribute('data-raw', String(val));
-          btn.textContent = field === 'quantity' ? this.formatNumber(val) : this.formatCurrency(val);
+          if (isText) {
+            const strVal = String(newVal ?? rawStr).trim() || rawStr;
+            btn.setAttribute('data-raw', strVal);
+            btn.textContent = strVal;
+          } else {
+            const val = Number.isFinite(newVal) ? newVal : rawValue;
+            btn.setAttribute('data-raw', String(val));
+            btn.textContent = field === 'quantity' ? this.formatNumber(val) : this.formatCurrency(val);
+          }
           td.innerHTML = '';
           td.appendChild(btn);
         };
@@ -1237,6 +1282,25 @@ class SpeakDataUI {
             return;
           }
           finished = true;
+          if (isText) {
+            const nextStr = input.value.trim();
+            if (!nextStr) {
+              this.showToast('Value cannot be empty', 'error');
+              restoreButton(rawStr);
+              return;
+            }
+            if (nextStr !== rawStr) {
+              showUndoBar();
+              restoreButton(nextStr);
+              if (typeof cb.onUpdate === 'function') {
+                cb.onUpdate(id, field, nextStr);
+              }
+            } else {
+              restoreButton(rawStr);
+            }
+            return;
+          }
+
           const nextVal = Number(input.value);
           if (!Number.isFinite(nextVal) || nextVal < 0 || input.value.trim() === '') {
             this.showToast('Please enter a valid number', 'error');
@@ -1277,6 +1341,16 @@ class SpeakDataUI {
         td.appendChild(input);
         input.focus();
         input.select();
+      });
+    });
+
+    container.querySelectorAll('[data-action="toggle-narration"]').forEach((tog) => {
+      tog.addEventListener('click', () => {
+        const wrap = tog.closest('.bb-narration-wrap');
+        if (!wrap) return;
+        const expanded = wrap.getAttribute('data-expanded') === 'true';
+        wrap.setAttribute('data-expanded', expanded ? 'false' : 'true');
+        tog.textContent = expanded ? 'Expand' : 'Hide';
       });
     });
 
