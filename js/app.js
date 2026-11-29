@@ -13,9 +13,11 @@ class SpeakDataApp {
     this.defaultProducts = ['Inverter Stand', 'Fridge Stand'];
     this.defaultCustomers = ['Nirmal Furniture', 'Ashok Furniture', 'Rahim Stores', 'Gupta Electronics'];
     this.editRange = 'today';
+    this.editCustomDate = this.storage._getTodayKey();
     this.editSearch = '';
     this.editPendingOnly = false;
     this.dashRange = 'today';
+    this.dashCustomDate = this.storage._getTodayKey();
     this.isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
 
     this._pendingSale = null;
@@ -155,6 +157,15 @@ class SpeakDataApp {
   }
 
   async _refreshSales() {
+    const micDateEl = document.getElementById('mic-today-date');
+    if (micDateEl) {
+      micDateEl.textContent = new Date().toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+    }
+
     this.todaySales = await this.storage.getTodaySales();
     window.SpeakData.todaySales = this.todaySales;
 
@@ -331,15 +342,31 @@ class SpeakDataApp {
       });
     }
 
-    // Edit & Dashboard history / search / pending filters
+    // Edit & Dashboard history / calendar / search / pending filters
     const editRangeEl = document.getElementById('edit-range-filter');
+    const editDateEl = document.getElementById('edit-date-picker');
     const editSearchEl = document.getElementById('edit-search-input');
     const editPendingEl = document.getElementById('edit-pending-filter');
     const dashRangeEl = document.getElementById('dash-range-filter');
+    const dashDateEl = document.getElementById('dash-date-picker');
 
+    if (editDateEl) {
+      editDateEl.value = this.editCustomDate;
+      editDateEl.addEventListener('change', () => {
+        if (!editDateEl.value) return;
+        this.editCustomDate = editDateEl.value;
+        this.editRange = 'date';
+        if (editRangeEl) editRangeEl.value = 'date';
+        this._renderEditTable();
+      });
+    }
     if (editRangeEl) {
       editRangeEl.addEventListener('change', () => {
         this.editRange = editRangeEl.value || 'today';
+        if (this.editRange === 'today' && editDateEl) {
+          this.editCustomDate = this.storage._getTodayKey();
+          editDateEl.value = this.editCustomDate;
+        }
         this._renderEditTable();
       });
     }
@@ -357,9 +384,23 @@ class SpeakDataApp {
         this._renderEditTable();
       });
     }
+    if (dashDateEl) {
+      dashDateEl.value = this.dashCustomDate;
+      dashDateEl.addEventListener('change', () => {
+        if (!dashDateEl.value) return;
+        this.dashCustomDate = dashDateEl.value;
+        this.dashRange = 'date';
+        if (dashRangeEl) dashRangeEl.value = 'date';
+        this._renderDashboard();
+      });
+    }
     if (dashRangeEl) {
       dashRangeEl.addEventListener('change', () => {
         this.dashRange = dashRangeEl.value || 'today';
+        if (this.dashRange === 'today' && dashDateEl) {
+          this.dashCustomDate = this.storage._getTodayKey();
+          dashDateEl.value = this.dashCustomDate;
+        }
         this._renderDashboard();
       });
     }
@@ -726,7 +767,7 @@ class SpeakDataApp {
   }
 
   async _renderEditTable() {
-    const baseSales = await this.storage.getSalesByRange(this.editRange || 'today');
+    const baseSales = await this.storage.getSalesByRange(this.editRange || 'today', this.editCustomDate);
     const filtered = baseSales.filter((s) => {
       if (this.editPendingOnly && s.paymentStatus !== 'pending') return false;
       if (this.editSearch) {
@@ -859,10 +900,13 @@ class SpeakDataApp {
     const container = document.getElementById('dashboard-content');
     if (!container) return;
     const range = this.dashRange || 'today';
-    const sales = await this.storage.getSalesByRange(range);
+    const sales = await this.storage.getSalesByRange(range, this.dashCustomDate);
     const summary = this.report.formatSummary(sales);
     const formatINR = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 });
-    const rangeLabel = { today: 'today', yesterday: 'yesterday', week: 'in last 7 days', all: 'all time' }[range] || 'today';
+    const rangeLabel =
+      range === 'date' && this.dashCustomDate
+        ? `on ${this.dashCustomDate.split('-').reverse().join('/')}`
+        : ({ today: 'today', yesterday: 'yesterday', week: 'in last 7 days', all: 'all time' }[range] || 'today');
 
     const paidPct = summary.grandTotal > 0 ? Math.round((summary.totalPaid / summary.grandTotal) * 100) : 0;
     const pendingPct = 100 - paidPct;

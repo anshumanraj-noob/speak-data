@@ -1080,10 +1080,14 @@ class SpeakDataUI {
     const grandTotal = list.reduce((sum, entry) => sum + (Number(entry && entry.total) || 0), 0);
 
     const rowsHtml = list.length === 0
-      ? '<tr><td colspan="10" class="bb-empty-state">No sales yet</td></tr>'
+      ? '<tr><td colspan="11" class="bb-empty-state">No sales yet</td></tr>'
       : list
           .map((entry, idx) => {
             const serial = entry.serialNo ?? (idx + 1);
+            const dt = entry.timestamp ? new Date(entry.timestamp) : new Date();
+            const dateLabel = Number.isNaN(dt.getTime())
+              ? ''
+              : dt.toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' });
             const rawItem = entry.item || '';
             const item = this._escapeHtml(rawItem);
             const qty = entry.quantity ?? 0;
@@ -1107,6 +1111,7 @@ class SpeakDataUI {
 
             return `
               <tr data-id="${rowId}">
+                <td class="bb-date-td">${this._escapeHtml(dateLabel)}</td>
                 <td>#${this._escapeHtml(serial)} ${editedBadge}</td>
                 <td>
                   <button
@@ -1193,6 +1198,7 @@ class SpeakDataUI {
         <table class="bb-table">
           <thead>
             <tr>
+              <th>Date</th>
               <th>S.No.</th>
               <th>Item</th>
               <th>Qty</th>
@@ -1210,7 +1216,7 @@ class SpeakDataUI {
           </tbody>
           <tfoot>
             <tr>
-              <td colspan="4">Grand Total</td>
+              <td colspan="5">Grand Total</td>
               <td colspan="6">${this.formatCurrency(grandTotal)}</td>
             </tr>
           </tfoot>

@@ -82,7 +82,7 @@
         </details>
 
         <div class="sales-section-header">
-          <h2>Today's Sales</h2>
+          <h2>Today's Sales <span id="mic-today-date" class="mic-date-pill"></span></h2>
           <button type="button" id="send-report-btn" class="bb-btn bb-btn-success" aria-label="Send daily report">
             📤 Send Report
           </button>
@@ -106,7 +106,9 @@
               <option value="yesterday">Yesterday</option>
               <option value="week">Last 7 Days</option>
               <option value="all">All Time</option>
+              <option value="date">Pick Date</option>
             </select>
+            <input type="date" id="dash-date-picker" class="bb-filter-date" aria-label="Pick dashboard date" />
             <button type="button" id="dashboard-send-report-btn" class="bb-btn bb-btn-success bb-btn-sm">
               📤 Send Report
             </button>
@@ -135,7 +137,9 @@
               <option value="yesterday">Yesterday</option>
               <option value="week">Last 7 Days</option>
               <option value="all">All Time</option>
+              <option value="date">Pick Date</option>
             </select>
+            <input type="date" id="edit-date-picker" class="bb-filter-date" aria-label="Pick sales date" />
             <input
               type="search"
               id="edit-search-input"

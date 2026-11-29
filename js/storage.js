@@ -127,7 +127,7 @@ class SpeakDataStorage {
     return this.getSalesByRange('today');
   }
 
-  async getSalesByRange(range = 'today') {
+  async getSalesByRange(range = 'today', customDateKey = '') {
     const all = await this.getAllSales();
     const now = new Date();
     const todayKey = this._getTodayKey(now);
@@ -143,6 +143,7 @@ class SpeakDataStorage {
       const dt = new Date(s.timestamp);
       if (Number.isNaN(dt.getTime())) return false;
       if (range === 'all') return true;
+      if (range === 'date' && customDateKey) return this._getTodayKey(dt) === customDateKey;
       if (range === 'yesterday') return this._getTodayKey(dt) === yesterdayKey;
       if (range === 'week') return dt.getTime() >= weekStart.getTime();
       return this._getTodayKey(dt) === todayKey;
@@ -151,7 +152,7 @@ class SpeakDataStorage {
     filtered.sort((a, b) => {
       const ta = new Date(a.timestamp || 0).getTime();
       const tb = new Date(b.timestamp || 0).getTime();
-      if (range === 'today' || range === 'yesterday') {
+      if (range === 'today' || range === 'yesterday' || range === 'date') {
         return (Number(a.serialNo) || 0) - (Number(b.serialNo) || 0);
       }
       return tb - ta;

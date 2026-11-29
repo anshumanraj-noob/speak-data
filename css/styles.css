@@ -2040,3 +2040,45 @@ html.dark-theme .bb-filter-pill.active {
   color: #fdba74;
   border-color: #ea580c;
 }
+
+.bb-filter-date {
+  min-height: 40px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--color-border-strong, #cbd5e1);
+  background: var(--color-card, #ffffff);
+  color: var(--color-text, #0f172a);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mic-date-pill {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--color-primary-light, #E3F2FD);
+  color: var(--color-primary, #1565C0);
+  vertical-align: middle;
+}
+
+.bb-date-td {
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-muted, #64748b);
+}
+
+html.dark-theme .bb-filter-date {
+  background: #1e293b;
+  color: #f1f5f9;
+  border-color: #475569;
+}
+
+html.dark-theme .mic-date-pill {
+  background: #1e3a5f;
+  color: #93c5fd;
+}
