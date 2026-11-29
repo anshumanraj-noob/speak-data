@@ -1,4 +1,4 @@
-class BolBahiUI {
+﻿class SpeakDataUI {
   constructor(options = {}) {
     this.speech = options.speech || null;
     this._toastTimer = null;
@@ -32,13 +32,13 @@ class BolBahiUI {
     if (this._stylesInjected || !document.head) {
       return;
     }
-    if (document.getElementById('bolbahi-ui-styles')) {
+    if (document.getElementById('SpeakData-ui-styles')) {
       this._stylesInjected = true;
       return;
     }
 
     const style = document.createElement('style');
-    style.id = 'bolbahi-ui-styles';
+    style.id = 'SpeakData-ui-styles';
     style.textContent = `
       .bb-hidden {
         display: none !important;
@@ -576,7 +576,7 @@ class BolBahiUI {
 
     container.innerHTML = `
       <div class="bb-card">
-        <h1 class="bb-title">BolBahi</h1>
+        <h1 class="bb-title">SpeakData</h1>
         <p class="bb-subtitle">Login with your phone number and 4-digit PIN.</p>
         <form id="bb-login-form" novalidate>
           <div class="bb-form-group">
@@ -1291,7 +1291,7 @@ class BolBahiUI {
   }
 
   _stopQuestionMic() {
-    const speech = this.speech || (typeof window !== 'undefined' && window.BolBahi && window.BolBahi.speech);
+    const speech = this.speech || (typeof window !== 'undefined' && window.SpeakData && window.SpeakData.speech);
     if (speech && typeof speech.stopListening === 'function' && speech.isListening) {
       try {
         speech.stopListening();
@@ -1384,7 +1384,7 @@ class BolBahiUI {
     cancelBtn.addEventListener('click', closeModal);
 
     micBtn.addEventListener('click', () => {
-      const speech = this.speech || (typeof window !== 'undefined' && window.BolBahi && window.BolBahi.speech);
+      const speech = this.speech || (typeof window !== 'undefined' && window.SpeakData && window.SpeakData.speech);
       if (speech && typeof speech.startListening === 'function') {
         micBtn.textContent = '...';
         micBtn.disabled = true;
@@ -1471,9 +1471,9 @@ class BolBahiUI {
 }
 
 if (typeof window !== 'undefined') {
-  window.BolBahiUI = BolBahiUI;
+  window.SpeakDataUI = SpeakDataUI;
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = BolBahiUI;
+  module.exports = SpeakDataUI;
 }

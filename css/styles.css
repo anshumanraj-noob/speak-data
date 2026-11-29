@@ -1,4 +1,4 @@
-:root {
+﻿:root {
   --color-primary: #1565C0;
   --color-primary-dark: #0D47A1;
   --color-primary-light: #E3F2FD;
@@ -1120,7 +1120,7 @@ table td .btn-danger,
   }
 }
 
-/* BolBahi Shell & Demo Bar Additions */
+/* Speak Data Shell & Demo Bar Additions */
 #sidebar {
   position: fixed;
   top: 0;

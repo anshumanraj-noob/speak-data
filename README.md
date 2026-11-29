@@ -1,26 +1,65 @@
-# BolBahi - Voice Sales Logger
+﻿# 🎤 Speak Data — Voice Sales Logger
 
-**Speak your sales. We handle the rest.**
+> **Speak your sales. We handle the rest.**
 
-BolBahi is an offline-first Progressive Web App (PWA) built for salespeople and small businesses to log daily sales using voice or quick text input in Hindi+English, Bengali, and English, edit entries via touch or voice, and export daily reports.
+**Submission for Scaler Hackathon Fest 2026**
 
-## Features
+Speak Data is an offline-first **Progressive Web App (PWA)** that empowers salespeople and small-business owners to log daily sales **hands-free**, using natural voice input in Hindi+English, Bengali, or English. No internet needed. No data entry forms. Just speak.
 
-- **Voice & Text Sales Entry**: Log items, quantities, prices, customer names, and payment status naturally (Hindi+English, Bengali, English).
-- **Live Audio Waveform & Transcript**: Real-time visual feedback while speaking, plus a built-in text simulator for testing without a microphone.
-- **Voice & Inline Editing**: Tap any cell to edit or use voice commands like `"change row 3 price to 1,200"`.
-- **Offline-First PWA**: Powered by a Service Worker (`sw.js`) and local storage so sales are saved even without internet.
-- **Daily Report Export**: Generate and share daily sales reports (with SheetJS Excel support).
+---
 
-## Run with Docker
+## 🚀 The Problem
+
+Street vendors, field sales agents, and small-business owners in India lose track of daily sales because:
+- Spreadsheets are too slow on mobile
+- Typing in a noisy market is hard
+- No offline support — internet is unreliable
+
+## 💡 The Solution
+
+**Speak Data** lets you say:
+> *"15 inverter stand bika, ₹1,000 each, Nirmal Furniture ko, payment pending"*
+
+…and it instantly logs a structured sales entry — quantity, price, customer, payment status — all from voice.
+
+---
+
+## ✨ Features
+
+| Feature | Description |
+|---|---|
+| 🎤 **Multilingual Voice Entry** | Hindi+English (Hinglish), Bengali, and English supported via Web Speech API |
+| 📊 **Live Audio Waveform** | Real-time visual feedback while you speak |
+| ✏️ **Voice & Inline Editing** | Tap any cell to edit, or say `"change row 3 price to 1200"` |
+| 📴 **100% Offline-First** | Service Worker + LocalStorage — works with zero internet |
+| 📤 **Daily Report Export** | One-tap Excel/text report to share with the owner |
+| 🧪 **Built-in Simulator** | Test without a mic using the demo text input |
+| 📱 **Installable PWA** | Add to Home Screen like a native app |
+| 🐳 **Docker Ready** | One command to run anywhere |
+
+---
+
+## 🏗️ Tech Stack
+
+- **Frontend**: Vanilla JS, HTML5, CSS3 (zero dependencies, zero build step)
+- **Voice**: Web Speech API (SpeechRecognition)
+- **Storage**: LocalStorage + Service Worker Cache
+- **Export**: SheetJS (Excel)
+- **Container**: Nginx Alpine via Docker
+
+---
+
+## 🐳 Run with Docker
 
 ### Option 1: Docker Compose (Recommended)
 
 ```bash
+git clone https://github.com/YOUR_USERNAME/speak-data.git
+cd speak-data
 docker compose up --build -d
 ```
 
-Then open [http://localhost:8080](http://localhost:8080) in your browser.
+Open [http://localhost:8080](http://localhost:8080) in your browser.
 
 To stop:
 
@@ -31,28 +70,59 @@ docker compose down
 ### Option 2: Docker CLI
 
 ```bash
-docker build -t bolbahi .
-docker run -d -p 8080:80 --name bolbahi-app bolbahi
+docker build -t speak-data .
+docker run -d -p 8080:80 --name speak-data-app speak-data
 ```
 
-Then open [http://localhost:8080](http://localhost:8080).
+---
 
-## Project Structure
+## 📁 Project Structure
 
 ```text
-bolbahi/
+speak-data/
 ├── index.html          # Main PWA entry point
-├── manifest.json       # Web App Manifest
+├── manifest.json       # Web App Manifest (PWA metadata)
 ├── sw.js               # Service Worker for offline caching
-├── css/
-│   └── styles.css      # App styles
-├── js/
-│   ├── app.js          # App initialization & state
-│   ├── parser.js       # Multilingual sales transcript parser
-│   ├── report.js       # Daily report & Excel export
-│   ├── speech.js       # Web Speech API & audio waveform
-│   ├── storage.js      # LocalStorage persistence
-│   └── ui.js           # UI rendering & interactions
 ├── Dockerfile          # Nginx Alpine container setup
-└── docker-compose.yml  # One-command container orchestration
+├── docker-compose.yml  # One-command container orchestration
+├── css/
+│   └── styles.css      # Responsive mobile-first styles
+└── js/
+    ├── app.js          # App initialization & state management
+    ├── parser.js       # Multilingual sales transcript parser
+    ├── report.js       # Daily report & Excel export
+    ├── speech.js       # Web Speech API & audio waveform
+    ├── storage.js      # LocalStorage persistence layer
+    └── ui.js           # UI rendering & interactions
 ```
+
+---
+
+## 🎯 Target Users
+
+- 🛒 Street vendors & market sellers
+- 🏭 Field sales agents for distributors
+- 🏪 Small kirana / retail store owners
+- 📦 Delivery & dispatch teams
+
+---
+
+## 🔮 Future Roadmap
+
+- [ ] WhatsApp report sharing integration
+- [ ] Multi-salesperson owner dashboard
+- [ ] Cloud sync with Firebase (optional)
+- [ ] Support for more Indian languages (Tamil, Telugu, Marathi)
+- [ ] AI-powered sales insights
+
+---
+
+## 👥 Team
+
+Built with ❤️ for the **Scaler Hackathon Fest 2026**
+
+---
+
+## 📄 License
+
+MIT License — free to use, modify, and distribute.

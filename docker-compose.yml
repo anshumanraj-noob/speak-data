@@ -1,7 +1,7 @@
-services:
-  bolbahi:
+﻿services:
+  speak-data:
     build: .
-    container_name: bolbahi-app
+    container_name: speak-data-app
     ports:
       - "8080:80"
     restart: unless-stopped

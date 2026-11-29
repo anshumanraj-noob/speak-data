@@ -1,6 +1,6 @@
-class BolBahiStorage {
+﻿class SpeakDataStorage {
   constructor() {
-    this.dbName = 'BolBahiDB';
+    this.dbName = 'SpeakDataDB';
     this.dbVersion = 1;
     this.db = null;
     this._lastDeleted = null;
@@ -68,7 +68,7 @@ class BolBahiStorage {
       };
 
       request.onerror = (event) => {
-        reject(event.target.error || new Error('Failed to open BolBahiDB'));
+        reject(event.target.error || new Error('Failed to open SpeakDataDB'));
       };
     });
   }
@@ -294,9 +294,9 @@ class BolBahiStorage {
 }
 
 if (typeof window !== 'undefined') {
-  window.BolBahiStorage = BolBahiStorage;
+  window.SpeakDataStorage = SpeakDataStorage;
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = BolBahiStorage;
+  module.exports = SpeakDataStorage;
 }

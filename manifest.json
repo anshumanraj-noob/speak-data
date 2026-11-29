@@ -1,6 +1,6 @@
-{
-  "name": "BolBahi - Voice Sales Logger",
-  "short_name": "BolBahi",
+﻿{
+  "name": "Speak Data - Voice Sales Logger",
+  "short_name": "Speak Data",
   "description": "Speak your sales. We handle the rest.",
   "start_url": "./index.html",
   "display": "standalone",

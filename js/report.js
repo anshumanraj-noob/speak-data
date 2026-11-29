@@ -1,4 +1,4 @@
-class BolBahiReport {
+﻿class SpeakDataReport {
   constructor() {
     this.CURRENCY_FORMAT = '₹#,##0.00';
   }
@@ -172,7 +172,7 @@ class BolBahiReport {
     const today = new Date().toLocaleDateString('en-IN');
 
     const lines = [
-      `BolBahi Daily Sales Report (${today})`,
+      `SpeakData Daily Sales Report (${today})`,
       `Total Sales: ${summary.saleCount}`,
       `Grand Total: ${this._formatINR(summary.grandTotal)}`,
       `Paid: ${this._formatINR(summary.totalPaid)} | Pending: ${this._formatINR(summary.totalPending)}`,
@@ -192,7 +192,7 @@ class BolBahiReport {
   async sendReport(blob, ownerConfig, sales = []) {
     const todayIso = new Date().toISOString().slice(0, 10);
     const ext = blob && blob.type && blob.type.includes('csv') ? 'csv' : 'xlsx';
-    const filename = `BolBahi_Report_${todayIso}.${ext}`;
+    const filename = `SpeakData_Report_${todayIso}.${ext}`;
 
     // Trigger Excel download
     if (typeof document !== 'undefined' && blob) {
@@ -225,9 +225,9 @@ class BolBahiReport {
 }
 
 if (typeof window !== 'undefined') {
-  window.BolBahiReport = BolBahiReport;
+  window.SpeakDataReport = SpeakDataReport;
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = BolBahiReport;
+  module.exports = SpeakDataReport;
 }

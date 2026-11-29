@@ -1,4 +1,4 @@
-class BolBahiSpeech {
+﻿class SpeakDataSpeech {
   constructor() {
     this.SpeechRecognition =
       window.SpeechRecognition || window.webkitSpeechRecognition || null;
@@ -546,4 +546,4 @@ class BolBahiSpeech {
   }
 }
 
-window.BolBahiSpeech = BolBahiSpeech;
+window.SpeakDataSpeech = SpeakDataSpeech;

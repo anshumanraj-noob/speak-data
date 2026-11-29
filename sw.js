@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bolbahi-v1';
+﻿const CACHE_NAME = 'speak-data-v1';
 
 const APP_ASSETS = [
   './',

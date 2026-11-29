@@ -1,10 +1,10 @@
-class BolBahiApp {
+﻿class SpeakDataApp {
   constructor() {
-    this.storage = new window.BolBahiStorage();
-    this.speech = new window.BolBahiSpeech();
-    this.parser = new window.BolBahiParser();
-    this.report = new window.BolBahiReport();
-    this.ui = new window.BolBahiUI({ speech: this.speech });
+    this.storage = new window.SpeakDataStorage();
+    this.speech = new window.SpeakDataSpeech();
+    this.parser = new window.SpeakDataParser();
+    this.report = new window.SpeakDataReport();
+    this.ui = new window.SpeakDataUI({ speech: this.speech });
 
     this.currentUser = null;
     this.ownerConfig = null;
@@ -17,7 +17,7 @@ class BolBahiApp {
     this._reportTimer = null;
     this._lastAutoReportDate = null;
 
-    window.BolBahi = {
+    window.SpeakData = {
       currentUser: null,
       ownerConfig: null,
       todaySales: [],
@@ -35,18 +35,18 @@ class BolBahiApp {
     this._updateOfflineBanner();
 
     this.vocabulary = await this.storage.getVocabulary();
-    window.BolBahi.vocabulary = this.vocabulary;
+    window.SpeakData.vocabulary = this.vocabulary;
 
     const savedUser = await this.storage.getUser();
     const savedOwner = await this.storage.getOwnerConfig();
     this.ownerConfig = savedOwner;
-    window.BolBahi.ownerConfig = savedOwner;
+    window.SpeakData.ownerConfig = savedOwner;
 
     if (!savedUser) {
       this._startLoginFlow();
     } else {
       this.currentUser = savedUser;
-      window.BolBahi.currentUser = savedUser;
+      window.SpeakData.currentUser = savedUser;
       if (!this.ownerConfig) {
         this._startSetupFlow();
       } else {
@@ -69,14 +69,14 @@ class BolBahiApp {
   _bindNetworkEvents() {
     window.addEventListener('online', async () => {
       this.isOnline = true;
-      window.BolBahi.isOnline = true;
+      window.SpeakData.isOnline = true;
       this._updateOfflineBanner();
       await this._syncOfflineSales();
     });
 
     window.addEventListener('offline', () => {
       this.isOnline = false;
-      window.BolBahi.isOnline = false;
+      window.SpeakData.isOnline = false;
       this._updateOfflineBanner();
       this.ui.showToast('Offline mode: sales will save on phone', 'offline');
     });
@@ -110,11 +110,11 @@ class BolBahiApp {
       const saved = { ...user, name: displayName };
       await this.storage.saveUser(saved);
       this.currentUser = saved;
-      window.BolBahi.currentUser = saved;
+      window.SpeakData.currentUser = saved;
 
       const owner = await this.storage.getOwnerConfig();
       this.ownerConfig = owner;
-      window.BolBahi.ownerConfig = owner;
+      window.SpeakData.ownerConfig = owner;
 
       if (!owner) {
         this._startSetupFlow();
@@ -128,7 +128,7 @@ class BolBahiApp {
     this.ui.showSetupScreen(async (config) => {
       await this.storage.saveOwnerConfig(config);
       this.ownerConfig = config;
-      window.BolBahi.ownerConfig = config;
+      window.SpeakData.ownerConfig = config;
       this.ui.showToast('Owner setup saved!', 'success');
       await this._enterMainApp();
     });
@@ -147,7 +147,7 @@ class BolBahiApp {
 
   async _refreshSales() {
     this.todaySales = await this.storage.getTodaySales();
-    window.BolBahi.todaySales = this.todaySales;
+    window.SpeakData.todaySales = this.todaySales;
 
     this.ui.updateSalesList(this.todaySales);
     const grandTotal = this.todaySales.reduce((sum, s) => sum + (Number(s.total) || 0), 0);
@@ -200,7 +200,7 @@ class BolBahiApp {
         this.speech.stopListening();
         await this.storage.clearUser();
         this.currentUser = null;
-        window.BolBahi.currentUser = null;
+        window.SpeakData.currentUser = null;
         this._startLoginFlow();
       });
     }
@@ -542,7 +542,7 @@ class BolBahiApp {
     }
     if (changed) {
       this.vocabulary = await this.storage.saveVocabulary(this.vocabulary);
-      window.BolBahi.vocabulary = this.vocabulary;
+      window.SpeakData.vocabulary = this.vocabulary;
     }
   }
 
@@ -614,10 +614,10 @@ class BolBahiApp {
 }
 
 if (typeof window !== 'undefined') {
-  window.BolBahiApp = BolBahiApp;
+  window.SpeakDataApp = SpeakDataApp;
   document.addEventListener('DOMContentLoaded', () => {
-    const app = new BolBahiApp();
-    window.bolBahiAppInstance = app;
+    const app = new SpeakDataApp();
+    window.SpeakDataAppInstance = app;
     app.init();
   });
 }

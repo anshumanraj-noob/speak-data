@@ -1,4 +1,4 @@
-class BolBahiParser {
+﻿class SpeakDataParser {
   constructor() {
     this.SMALL_NUMBERS = {
       // English
@@ -1498,8 +1498,8 @@ class BolBahiParser {
 }
 
 if (typeof window !== 'undefined') {
-  window.BolBahiParser = BolBahiParser;
+  window.SpeakDataParser = SpeakDataParser;
 }
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = BolBahiParser;
+  module.exports = SpeakDataParser;
 }
