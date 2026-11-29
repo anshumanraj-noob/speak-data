@@ -44,24 +44,24 @@ class SpeakDataUI {
         display: none !important;
       }
       .bb-card {
-        background: #ffffff;
+        background: var(--color-card, #ffffff);
         border-radius: 16px;
         padding: 20px;
         box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
         max-width: 480px;
         margin: 16px auto;
         font-family: system-ui, -apple-system, sans-serif;
-        color: #0f172a;
+        color: var(--color-text, #0f172a);
       }
       .bb-title {
         font-size: 26px;
         font-weight: 700;
         margin: 0 0 6px 0;
-        color: #0f172a;
+        color: var(--color-text, #0f172a);
       }
       .bb-subtitle {
         font-size: 16px;
-        color: #475569;
+        color: var(--color-muted, #475569);
         margin: 0 0 20px 0;
       }
       .bb-form-group {
@@ -72,23 +72,23 @@ class SpeakDataUI {
         font-size: 16px;
         font-weight: 600;
         margin-bottom: 8px;
-        color: #1e293b;
+        color: var(--color-text, #1e293b);
       }
       .bb-input {
         width: 100%;
         min-height: 56px;
         padding: 12px 14px;
         font-size: 20px;
-        border: 2px solid #cbd5e1;
+        border: 2px solid var(--color-border-strong, #cbd5e1);
         border-radius: 12px;
         box-sizing: border-box;
-        background: #f8fafc;
-        color: #0f172a;
+        background: var(--color-bg, #f8fafc);
+        color: var(--color-text, #0f172a);
       }
       .bb-input:focus {
         outline: none;
         border-color: #2563eb;
-        background: #ffffff;
+        background: var(--color-card, #ffffff);
       }
       .bb-error-text {
         color: #dc2626;
@@ -143,8 +143,8 @@ class SpeakDataUI {
         color: #ffffff;
       }
       .bb-btn-secondary {
-        background: #e2e8f0;
-        color: #0f172a;
+        background: var(--color-surface-subtle, #e2e8f0);
+        color: var(--color-text, #0f172a);
       }
       .bb-radio-group {
         display: flex;
@@ -158,12 +158,13 @@ class SpeakDataUI {
         gap: 8px;
         min-height: 60px;
         padding: 10px 14px;
-        border: 2px solid #cbd5e1;
+        border: 2px solid var(--color-border-strong, #cbd5e1);
         border-radius: 12px;
         font-size: 18px;
         font-weight: 600;
         cursor: pointer;
-        background: #f8fafc;
+        background: var(--color-bg, #f8fafc);
+        color: var(--color-text, #0f172a);
       }
       .bb-radio-card input[type="radio"] {
         width: 22px;
@@ -171,8 +172,8 @@ class SpeakDataUI {
       }
       .bb-radio-card.selected {
         border-color: #2563eb;
-        background: #eff6ff;
-        color: #1d4ed8;
+        background: var(--color-primary-light, #eff6ff);
+        color: var(--color-primary, #1d4ed8);
       }
       #confirmation-card.bb-confirm-sheet {
         position: fixed;
@@ -180,10 +181,10 @@ class SpeakDataUI {
         right: 0;
         bottom: 0;
         z-index: 900;
-        background: #ffffff;
+        background: var(--color-card, #ffffff);
         border-top-left-radius: 22px;
         border-top-right-radius: 22px;
-        box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.2);
+        box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.25);
         padding: 22px 18px 26px 18px;
         max-width: 560px;
         margin: 0 auto;
@@ -197,7 +198,7 @@ class SpeakDataUI {
         font-size: 21px;
         line-height: 1.45;
         font-weight: 600;
-        color: #0f172a;
+        color: var(--color-text, #0f172a);
         margin: 0 0 14px 0;
       }
       .bb-field-chips {
@@ -212,9 +213,9 @@ class SpeakDataUI {
         font-size: 15px;
         font-weight: 600;
         border-radius: 999px;
-        border: 1px solid #cbd5e1;
-        background: #f1f5f9;
-        color: #334155;
+        border: 1px solid var(--color-border-strong, #cbd5e1);
+        background: var(--color-surface-subtle, #f1f5f9);
+        color: var(--color-text, #334155);
         cursor: pointer;
       }
       .bb-confirm-actions {
@@ -246,7 +247,7 @@ class SpeakDataUI {
         text-align: center;
         padding: 32px 16px;
         font-size: 18px;
-        color: #64748b;
+        color: var(--color-muted, #64748b);
         font-weight: 500;
       }
       .bb-sale-row {
@@ -256,8 +257,8 @@ class SpeakDataUI {
         gap: 12px;
         padding: 14px 16px;
         margin-bottom: 10px;
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
+        background: var(--color-card, #ffffff);
+        border: 1px solid var(--color-border, #e2e8f0);
         border-radius: 14px;
         box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
       }
@@ -268,12 +269,12 @@ class SpeakDataUI {
       .bb-sale-title {
         font-size: 18px;
         font-weight: 700;
-        color: #0f172a;
+        color: var(--color-text, #0f172a);
         margin-bottom: 4px;
       }
       .bb-sale-meta {
         font-size: 15px;
-        color: #475569;
+        color: var(--color-muted, #475569);
       }
       .bb-sale-right {
         text-align: right;
@@ -285,7 +286,7 @@ class SpeakDataUI {
       .bb-sale-total {
         font-size: 19px;
         font-weight: 700;
-        color: #0f172a;
+        color: var(--color-text, #0f172a);
       }
       .bb-badge {
         display: inline-block;
@@ -313,41 +314,44 @@ class SpeakDataUI {
         overflow-x: auto;
         max-height: 62vh;
         overflow-y: auto;
-        border: 1px solid #cbd5e1;
+        border: 1px solid var(--color-border-strong, #cbd5e1);
         border-radius: 12px;
-        background: #ffffff;
+        background: var(--color-card, #ffffff);
       }
       .bb-table {
         width: 100%;
         border-collapse: collapse;
         font-size: 16px;
         min-width: 720px;
+        color: var(--color-text, #0f172a);
       }
       .bb-table thead th {
         position: sticky;
         top: 0;
         z-index: 2;
-        background: #f1f5f9;
-        color: #0f172a;
+        background: var(--color-surface-subtle, #f1f5f9);
+        color: var(--color-text, #0f172a);
         font-weight: 700;
         text-align: left;
         padding: 14px 12px;
-        border-bottom: 2px solid #cbd5e1;
+        border-bottom: 2px solid var(--color-border-strong, #cbd5e1);
         white-space: nowrap;
       }
       .bb-table tbody td {
         padding: 10px 12px;
-        border-bottom: 1px solid #e2e8f0;
+        border-bottom: 1px solid var(--color-border, #e2e8f0);
         vertical-align: middle;
+        color: var(--color-text, #0f172a);
       }
       .bb-table tfoot td {
         position: sticky;
         bottom: 0;
-        background: #f8fafc;
+        background: var(--color-surface-subtle, #f8fafc);
+        color: var(--color-text, #0f172a);
         font-weight: 700;
         font-size: 18px;
         padding: 14px 12px;
-        border-top: 2px solid #94a3b8;
+        border-top: 2px solid var(--color-border-strong, #94a3b8);
       }
       .bb-editable-btn {
         min-height: 48px;
@@ -355,10 +359,10 @@ class SpeakDataUI {
         padding: 6px 10px;
         font-size: 16px;
         font-weight: 600;
-        border: 1px dashed #94a3b8;
+        border: 1px dashed var(--color-border-strong, #94a3b8);
         border-radius: 8px;
-        background: #f8fafc;
-        color: #0f172a;
+        background: var(--color-bg, #f8fafc);
+        color: var(--color-text, #0f172a);
         cursor: pointer;
         text-align: left;
       }
@@ -371,6 +375,8 @@ class SpeakDataUI {
         border: 2px solid #2563eb;
         border-radius: 8px;
         box-sizing: border-box;
+        background: var(--color-bg, #f8fafc);
+        color: var(--color-text, #0f172a);
       }
       .bb-undo-bar {
         position: fixed;
@@ -403,7 +409,8 @@ class SpeakDataUI {
       .bb-modal-box {
         width: 100%;
         max-width: 440px;
-        background: #ffffff;
+        background: var(--color-card, #ffffff);
+        color: var(--color-text, #0f172a);
         border-radius: 18px;
         padding: 22px;
         box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
@@ -411,7 +418,7 @@ class SpeakDataUI {
       .bb-modal-title {
         font-size: 21px;
         font-weight: 700;
-        color: #0f172a;
+        color: var(--color-text, #0f172a);
         margin: 0 0 16px 0;
       }
       .bb-modal-actions {
@@ -808,7 +815,7 @@ class SpeakDataUI {
 
     card.className = 'bb-confirm-sheet';
     card.innerHTML = `
-      ${transcriptText ? `<div class="bb-confirm-transcript" style="font-size:14px; color:#475569; background:#F1F5F9; padding:8px 12px; border-radius:10px; margin-bottom:10px;"><strong>Heard:</strong> "${this._escapeHtml(transcriptText)}"</div>` : ''}
+      ${transcriptText ? `<div class="bb-confirm-transcript" style="font-size:14px; color:var(--color-muted, #475569); background:var(--color-surface-subtle, #F1F5F9); padding:8px 12px; border-radius:10px; margin-bottom:10px;"><strong>Heard:</strong> "${this._escapeHtml(transcriptText)}"</div>` : ''}
       <p class="bb-confirm-summary">${this._escapeHtml(summaryText)}</p>
       <div class="bb-field-chips">
         <button type="button" class="bb-chip-btn" data-field="item">Edit Item</button>

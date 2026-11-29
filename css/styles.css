@@ -1127,8 +1127,8 @@ table td .btn-danger,
   left: 0;
   bottom: 0;
   width: 68px;
-  background: #ffffff;
-  border-right: 1px solid #e2e8f0;
+  background: var(--color-card, #ffffff);
+  border-right: 1px solid var(--color-border, #e2e8f0);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1143,7 +1143,7 @@ table td .btn-danger,
   border: none;
   border-radius: 14px;
   background: transparent;
-  color: #475569;
+  color: var(--color-muted, #475569);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1155,8 +1155,8 @@ table td .btn-danger,
 }
 
 #sidebar .nav-btn.active {
-  background: #e3f2fd;
-  color: #1565c0;
+  background: var(--color-primary-light, #e3f2fd);
+  color: var(--color-primary, #1565c0);
 }
 
 #sidebar .nav-icon {
@@ -1178,7 +1178,7 @@ table td .btn-danger,
 .greeting-text {
   font-size: 17px;
   font-weight: 600;
-  color: #1e293b;
+  color: var(--color-text, #1e293b);
   margin: 0 0 16px 0;
 }
 
@@ -1213,7 +1213,7 @@ table td .btn-danger,
 .mic-status {
   font-size: 16px;
   font-weight: 600;
-  color: #475569;
+  color: var(--color-muted, #475569);
   margin: 0;
   text-align: center;
 }
@@ -1226,8 +1226,8 @@ table td .btn-danger,
 }
 
 .transcript-box {
-  background: #e3f2fd;
-  color: #0d47a1;
+  background: var(--color-primary-light, #e3f2fd);
+  color: var(--color-text, #0d47a1);
   padding: 10px 14px;
   border-radius: 12px;
   font-size: 15px;
@@ -1235,8 +1235,8 @@ table td .btn-danger,
 }
 
 .demo-voice-box {
-  background: #ffffff;
-  border: 1px dashed #cbd5e1;
+  background: var(--color-card, #ffffff);
+  border: 1px dashed var(--color-border-strong, #cbd5e1);
   border-radius: 12px;
   padding: 10px 12px;
   margin: 12px 0;
@@ -1245,7 +1245,7 @@ table td .btn-danger,
 .demo-voice-box summary {
   font-size: 14px;
   font-weight: 600;
-  color: #475569;
+  color: var(--color-muted, #475569);
   cursor: pointer;
 }
 
@@ -1685,8 +1685,10 @@ table td .btn-danger,
 
 /* ---- Dark Theme ---- */
 html.dark-theme {
+  color-scheme: dark;
   --color-bg: #0f172a;
   --color-card: #1e293b;
+  --color-surface-subtle: #334155;
   --color-text: #f1f5f9;
   --color-muted: #94a3b8;
   --color-border: #334155;
@@ -1697,6 +1699,50 @@ html.dark-theme {
   --color-danger-light: #450a0a;
   --color-overlay: rgba(0, 0, 0, 0.75);
   --color-tap-highlight: rgba(21, 101, 192, 0.3);
+}
+
+html.dark-theme body {
+  background-color: #0f172a;
+  color: #f1f5f9;
+}
+
+html.dark-theme #sidebar .nav-btn.active {
+  background: #1e3a5f;
+  color: #93c5fd;
+}
+
+html.dark-theme .bb-input,
+html.dark-theme select.bb-input,
+html.dark-theme input,
+html.dark-theme select,
+html.dark-theme textarea {
+  background-color: #0f172a;
+  color: #f1f5f9;
+  border-color: #475569;
+}
+
+html.dark-theme .bb-input::placeholder {
+  color: #64748b;
+}
+
+html.dark-theme .bb-badge-paid {
+  background: #14532d;
+  color: #86efac;
+}
+
+html.dark-theme .bb-badge-pending {
+  background: #431407;
+  color: #fdba74;
+}
+
+html.dark-theme .bb-badge-edited {
+  background: #1e3a5f;
+  color: #93c5fd;
+}
+
+html.dark-theme .bb-narration-toggle {
+  background: #1e3a5f;
+  color: #93c5fd;
 }
 
 html.dark-theme #grand-total-bar {
