@@ -115,7 +115,7 @@
       <section id="dashboard-view" class="hidden" aria-label="Sales Dashboard">
         <div class="dashboard-header">
           <h2><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> Dashboard</h2>
-          <div class="edit-header-actions">
+          <div class="dash-controls-stack">
             <select id="dash-range-filter" class="bb-filter-select" aria-label="Dashboard date range">
               <option value="today">Today</option>
               <option value="yesterday">Yesterday</option>
@@ -135,7 +135,7 @@
       <!-- Edit View -->
       <section id="edit-view" class="hidden" aria-label="Edit Today's Sales">
         <div class="edit-header">
-          <div class="sales-section-header" style="margin-top:0;">
+          <div class="edit-title-row">
             <h2><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Sales Ledger</h2>
             <div class="edit-header-actions">
               <button type="button" id="edit-voice-btn" class="bb-btn bb-btn-primary bb-btn-sm" aria-label="Voice edit a row">
@@ -147,24 +147,28 @@
             </div>
           </div>
           <div class="bb-filter-bar">
-            <select id="edit-range-filter" class="bb-filter-select" aria-label="Filter by date">
-              <option value="today">Today</option>
-              <option value="yesterday">Yesterday</option>
-              <option value="week">Last 7 Days</option>
-              <option value="all">All Time</option>
-              <option value="date">Pick Date</option>
-            </select>
-            <input type="date" id="edit-date-picker" class="bb-filter-date" aria-label="Pick sales date" />
-            <input
-              type="search"
-              id="edit-search-input"
-              class="bb-filter-search"
-              placeholder="Search item or customer..."
-              aria-label="Search sales"
-            />
-            <button type="button" id="edit-pending-filter" class="bb-filter-pill" aria-pressed="false">
-              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Pending Only
-            </button>
+            <div class="bb-filter-row-dates">
+              <select id="edit-range-filter" class="bb-filter-select" aria-label="Filter by date">
+                <option value="today">Today</option>
+                <option value="yesterday">Yesterday</option>
+                <option value="week">Last 7 Days</option>
+                <option value="all">All Time</option>
+                <option value="date">Pick Date</option>
+              </select>
+              <input type="date" id="edit-date-picker" class="bb-filter-date" aria-label="Pick sales date" />
+            </div>
+            <div class="bb-filter-row-search">
+              <input
+                type="search"
+                id="edit-search-input"
+                class="bb-filter-search"
+                placeholder="Search item or customer..."
+                aria-label="Search sales"
+              />
+              <button type="button" id="edit-pending-filter" class="bb-filter-pill" aria-pressed="false">
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Pending Only
+              </button>
+            </div>
           </div>
           <p class="edit-hint">Tap Item, Qty, Price, Total, Customer, or Payment to edit. Or tap Voice Edit and say "change row 3 price to 1,200".</p>
         </div>

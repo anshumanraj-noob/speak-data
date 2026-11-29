@@ -2401,3 +2401,120 @@ html.dark-theme .guide-example-box {
   background: #0f172a;
   border-color: #334155;
 }
+
+/* ===================================================
+   SPEAK DATA — Mobile Aspect Ratio Layout Fixes
+   =================================================== */
+#main-content {
+  min-width: 0;
+  max-width: calc(100vw - 68px);
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+#main-content > section,
+#edit-view,
+#dashboard-view,
+#edit-table {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Dashboard vertical clean stack */
+.dashboard-header {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.dash-controls-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .dash-controls-stack {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+}
+
+.dash-controls-stack .bb-filter-select,
+.dash-controls-stack .bb-filter-date,
+.dash-controls-stack .bb-btn {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (min-width: 640px) {
+  .dash-controls-stack .bb-filter-select,
+  .dash-controls-stack .bb-filter-date,
+  .dash-controls-stack .bb-btn {
+    width: auto;
+  }
+}
+
+/* Edit tab header & filter bar fit within mobile width */
+.edit-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.edit-title-row h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.bb-filter-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+}
+
+.bb-filter-row-dates,
+.bb-filter-row-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.bb-filter-row-dates .bb-filter-select,
+.bb-filter-row-dates .bb-filter-date {
+  flex: 1 1 130px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.bb-filter-row-search .bb-filter-search {
+  flex: 1 1 160px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.bb-filter-row-search .bb-filter-pill {
+  flex: 0 0 auto;
+}
+
+/* Keep table horizontal scrollbar strictly inside screen */
+.bb-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
+}

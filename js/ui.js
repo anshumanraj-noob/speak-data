@@ -552,6 +552,11 @@ class SpeakDataUI {
       this.hideAllScreens();
       this._showElement(appScreen);
 
+      const topbar = typeof document !== 'undefined' ? document.querySelector('.app-topbar') : null;
+      if (topbar) {
+        topbar.style.display = (id === 'dashboard-view' || id === 'edit-view') ? 'none' : 'flex';
+      }
+
       views.forEach((v) => {
         const el = this._getEl(v);
         if (v === id) {
