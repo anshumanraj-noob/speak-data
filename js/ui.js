@@ -1333,6 +1333,15 @@ class SpeakDataUI {
           restoreButton(rawValue);
         };
 
+        const productTags =
+          field === 'item'
+            ? (Array.isArray(cb.defaultProducts)
+                ? cb.defaultProducts
+                : (typeof window !== 'undefined' && window.SpeakData && Array.isArray(window.SpeakData.defaultProducts)
+                    ? window.SpeakData.defaultProducts
+                    : []))
+            : [];
+
         input.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
             e.preventDefault();
@@ -1345,7 +1354,42 @@ class SpeakDataUI {
         input.addEventListener('blur', commit);
 
         td.innerHTML = '';
-        td.appendChild(input);
+        if (productTags.length > 0) {
+          const picker = document.createElement('div');
+          picker.className = 'bb-item-picker';
+
+          const tagsWrap = document.createElement('div');
+          tagsWrap.className = 'bb-item-picker-tags';
+          productTags.forEach((tag) => {
+            const tagBtn = document.createElement('button');
+            tagBtn.type = 'button';
+            tagBtn.className = 'bb-item-tag-btn' + (tag.toLowerCase() === rawStr.toLowerCase() ? ' active' : '');
+            tagBtn.textContent = tag;
+            tagBtn.addEventListener('mousedown', (e) => {
+              e.preventDefault();
+            });
+            tagBtn.addEventListener('click', () => {
+              if (finished) return;
+              finished = true;
+              if (tag !== rawStr) {
+                showUndoBar();
+                restoreButton(tag);
+                if (typeof cb.onUpdate === 'function') {
+                  cb.onUpdate(id, field, tag);
+                }
+              } else {
+                restoreButton(rawStr);
+              }
+            });
+            tagsWrap.appendChild(tagBtn);
+          });
+
+          picker.appendChild(tagsWrap);
+          picker.appendChild(input);
+          td.appendChild(picker);
+        } else {
+          td.appendChild(input);
+        }
         input.focus();
         input.select();
       });

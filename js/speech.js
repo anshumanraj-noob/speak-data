@@ -24,6 +24,7 @@ class SpeakDataSpeech {
 
     this.voiceProvider = 'auto';
     this.whisperApiKey = '';
+    this.defaultProducts = ['Inverter Stand', 'Fridge Stand'];
     this._mediaRecorder = null;
     this._audioChunks = [];
     this._isWhisperRecording = false;
@@ -37,9 +38,10 @@ class SpeakDataSpeech {
     this._lastWaveformTime = 0;
   }
 
-  configure({ voiceProvider, whisperApiKey } = {}) {
+  configure({ voiceProvider, whisperApiKey, defaultProducts } = {}) {
     if (voiceProvider) this.voiceProvider = voiceProvider;
     if (typeof whisperApiKey === 'string') this.whisperApiKey = whisperApiKey.trim();
+    if (Array.isArray(defaultProducts)) this.defaultProducts = defaultProducts;
   }
 
   isWhisperActive() {
@@ -201,9 +203,12 @@ class SpeakDataSpeech {
     const formData = new FormData();
     formData.append('file', blob, 'speech.webm');
     formData.append('model', model);
+    const productHint = Array.isArray(this.defaultProducts) && this.defaultProducts.length > 0
+      ? `Products: ${this.defaultProducts.join(', ')}. `
+      : '';
     formData.append(
       'prompt',
-      'Inverter stand bika, Ashok Furniture ko, 1000 rupaye ke hisaab se, payment ho chuka hai. Battery sold to Nirmal Furniture, payment pending.'
+      `${productHint}Inverter stand bika, Fridge stand bika, Ashok Furniture ko, 1000 rupaye ke hisaab se, payment ho chuka hai.`
     );
 
     try {

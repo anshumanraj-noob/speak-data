@@ -272,16 +272,23 @@ class SpeakDataStorage {
 
   async getSettings() {
     const record = await this._withStore('config', 'readonly', (store) => store.get('appSettings'));
-    return record
-      ? record.value
-      : {
-          darkTheme: false,
-          defaultWhatsApp: '',
-          defaultEmail: '',
-          gmailScriptUrl: '',
-          voiceProvider: 'auto',
-          whisperApiKey: ''
-        };
+    const defaults = {
+      darkTheme: false,
+      defaultWhatsApp: '',
+      defaultEmail: '',
+      gmailScriptUrl: '',
+      voiceProvider: 'auto',
+      whisperApiKey: '',
+      defaultProducts: ['Inverter Stand', 'Fridge Stand']
+    };
+    if (!record || !record.value) return defaults;
+    return {
+      ...defaults,
+      ...record.value,
+      defaultProducts: Array.isArray(record.value.defaultProducts)
+        ? record.value.defaultProducts
+        : defaults.defaultProducts
+    };
   }
 
   async clearDay() {

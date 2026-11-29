@@ -10,6 +10,7 @@ class SpeakDataApp {
     this.ownerConfig = null;
     this.todaySales = [];
     this.vocabulary = { items: [], customers: [] };
+    this.defaultProducts = ['Inverter Stand', 'Fridge Stand'];
     this.isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
 
     this._pendingSale = null;
@@ -22,6 +23,7 @@ class SpeakDataApp {
       ownerConfig: null,
       todaySales: [],
       vocabulary: this.vocabulary,
+      defaultProducts: this.defaultProducts,
       isOnline: this.isOnline,
       speech: this.speech
     };
@@ -269,6 +271,30 @@ class SpeakDataApp {
       copyScriptBtn.addEventListener('click', () => this._copyAppsScriptCode());
     }
 
+    const addProductBtn = document.getElementById('settings-add-product-btn');
+    const productInput = document.getElementById('settings-product-input');
+    if (addProductBtn && productInput) {
+      const handleAddProduct = () => {
+        const val = productInput.value.trim();
+        if (!val) return;
+        if (!this.defaultProducts.some((p) => p.toLowerCase() === val.toLowerCase())) {
+          this.defaultProducts.push(val);
+          window.SpeakData.defaultProducts = this.defaultProducts;
+          this._renderProductTags();
+          this._persistDefaultProducts();
+        }
+        productInput.value = '';
+        productInput.focus();
+      };
+      addProductBtn.addEventListener('click', handleAddProduct);
+      productInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleAddProduct();
+        }
+      });
+    }
+
     // Report share modal controls
     if (reportModalClose) {
       reportModalClose.addEventListener('click', () => this._hideReportModal());
@@ -360,12 +386,18 @@ class SpeakDataApp {
     }
 
     // Try AI smart parser first when Groq/OpenAI key is available
+    const vocabForParse = {
+      items: [...new Set([...(this.defaultProducts || []), ...((this.vocabulary && this.vocabulary.items) || [])])],
+      customers: (this.vocabulary && this.vocabulary.customers) || []
+    };
+
     let parsed = null;
     if (this.speech && this.speech.isWhisperActive()) {
       this._setMicUIState(false, 'Understanding sale with AI...');
-      const aiResult = await this.parser.parseWithAI(clean, this.vocabulary, {
+      const aiResult = await this.parser.parseWithAI(clean, vocabForParse, {
         apiKey: this.speech.whisperApiKey,
-        provider: this.speech.voiceProvider
+        provider: this.speech.voiceProvider,
+        defaultProducts: this.defaultProducts
       });
       this._setMicUIState(false, 'Tap to speak');
       if (aiResult) {
@@ -386,7 +418,7 @@ class SpeakDataApp {
       }
 
       // Parse as a new sale with local regex/vocabulary parser
-      parsed = this.parser.parse(clean, this.vocabulary);
+      parsed = this.parser.parse(clean, vocabForParse);
     }
 
     parsed.narration = clean;
@@ -625,6 +657,7 @@ class SpeakDataApp {
 
   _renderEditTable() {
     this.ui.showEditTable(this.todaySales, {
+      defaultProducts: this.defaultProducts,
       onUpdate: async (id, field, value) => {
         const entry = this.todaySales.find((s) => s.id === id);
         if (!entry) return;
@@ -821,11 +854,57 @@ class SpeakDataApp {
         document.documentElement.classList.add('dark-theme');
       }
       if (settings) {
+        this.defaultProducts = Array.isArray(settings.defaultProducts)
+          ? settings.defaultProducts
+          : ['Inverter Stand', 'Fridge Stand'];
+        window.SpeakData.defaultProducts = this.defaultProducts;
         this.speech.configure({
           voiceProvider: settings.voiceProvider,
-          whisperApiKey: settings.whisperApiKey
+          whisperApiKey: settings.whisperApiKey,
+          defaultProducts: this.defaultProducts
         });
       }
+    } catch (_e) { /* ignore */ }
+  }
+
+  _renderProductTags() {
+    const container = document.getElementById('settings-products-tags');
+    if (!container) return;
+    if (!Array.isArray(this.defaultProducts) || this.defaultProducts.length === 0) {
+      container.innerHTML = '<span class="settings-desc">No default products yet. Add one below.</span>';
+      return;
+    }
+    container.innerHTML = this.defaultProducts
+      .map(
+        (prod, idx) => `
+          <span class="bb-tag-chip">
+            <span>${this.ui._escapeHtml(prod)}</span>
+            <button type="button" class="bb-tag-remove" data-idx="${idx}" aria-label="Remove ${this.ui._escapeHtml(prod)}">×</button>
+          </span>
+        `
+      )
+      .join('');
+
+    container.querySelectorAll('.bb-tag-remove').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-idx'));
+        if (Number.isInteger(idx) && idx >= 0 && idx < this.defaultProducts.length) {
+          this.defaultProducts.splice(idx, 1);
+          window.SpeakData.defaultProducts = this.defaultProducts;
+          this._renderProductTags();
+          this._persistDefaultProducts();
+        }
+      });
+    });
+  }
+
+  async _persistDefaultProducts() {
+    try {
+      const settings = await this.storage.getSettings();
+      settings.defaultProducts = this.defaultProducts;
+      await this.storage.saveSettings(settings);
+      this.speech.configure({ defaultProducts: this.defaultProducts });
+      this.ui.showToast('Products updated ✓', 'success');
     } catch (_e) { /* ignore */ }
   }
 
@@ -844,6 +923,11 @@ class SpeakDataApp {
       if (scriptInput) scriptInput.value = (settings && settings.gmailScriptUrl) || '';
       if (providerSelect) providerSelect.value = (settings && settings.voiceProvider) || 'auto';
       if (whisperInput) whisperInput.value = (settings && settings.whisperApiKey) || '';
+      this.defaultProducts = Array.isArray(settings && settings.defaultProducts)
+        ? settings.defaultProducts
+        : ['Inverter Stand', 'Fridge Stand'];
+      window.SpeakData.defaultProducts = this.defaultProducts;
+      this._renderProductTags();
     } catch (_e) { /* ignore */ }
   }
 
@@ -860,12 +944,14 @@ class SpeakDataApp {
       defaultEmail: emailInput ? emailInput.value.trim() : '',
       gmailScriptUrl: scriptInput ? scriptInput.value.trim() : '',
       voiceProvider: providerSelect ? providerSelect.value : 'auto',
-      whisperApiKey: whisperInput ? whisperInput.value.trim() : ''
+      whisperApiKey: whisperInput ? whisperInput.value.trim() : '',
+      defaultProducts: this.defaultProducts
     };
     await this.storage.saveSettings(settings);
     this.speech.configure({
       voiceProvider: settings.voiceProvider,
-      whisperApiKey: settings.whisperApiKey
+      whisperApiKey: settings.whisperApiKey,
+      defaultProducts: this.defaultProducts
     });
     document.documentElement.classList.toggle('dark-theme', settings.darkTheme);
     this.ui.showToast('Settings saved! ✓', 'success');

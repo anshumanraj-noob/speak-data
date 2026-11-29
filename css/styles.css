@@ -1882,3 +1882,76 @@ html.dark-theme .bb-payment-select.bb-badge-pending {
   border-radius: 999px;
   cursor: pointer;
 }
+
+/* Default Products Tag Manager (Settings) */
+.bb-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bb-tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px 6px 12px;
+  border-radius: 999px;
+  background: var(--color-primary-light, #E3F2FD);
+  color: var(--color-primary, #1565C0);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.bb-tag-remove {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.12);
+  color: inherit;
+  font-size: 16px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* Edit Tab Item Tag Picker */
+.bb-item-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 170px;
+}
+
+.bb-item-picker-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.bb-item-tag-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-strong, #cbd5e1);
+  background: var(--color-surface-subtle, #f1f5f9);
+  color: var(--color-text, #0f172a);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bb-item-tag-btn.active {
+  background: var(--color-primary, #1565C0);
+  color: #ffffff;
+  border-color: var(--color-primary, #1565C0);
+}
+
+html.dark-theme .bb-tag-chip {
+  background: #1e3a5f;
+  color: #93c5fd;
+}
+
+html.dark-theme .bb-tag-remove {
+  background: rgba(255, 255, 255, 0.16);
+}
