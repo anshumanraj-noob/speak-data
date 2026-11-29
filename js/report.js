@@ -175,22 +175,60 @@ class SpeakDataReport {
 
   _buildTabularTable(sales) {
     const list = Array.isArray(sales) ? sales : [];
+    const rawRows = list.map((s, idx) => ({
+      no: String(s.serialNo ?? idx + 1),
+      item: String(s.item || '-'),
+      qty: String(s.quantity ?? 0),
+      rate: 'Rs.' + Number(s.pricePerUnit || 0).toLocaleString('en-IN'),
+      total: 'Rs.' + Number(s.total || 0).toLocaleString('en-IN'),
+      cust: String(s.customer || 'Walk-in'),
+      st: s.paymentStatus === 'pending' ? 'Pending' : 'Done'
+    }));
+
+    const colW = (key, label, minW, maxW) => {
+      const longest = rawRows.reduce((m, r) => Math.max(m, r[key].length), label.length);
+      return Math.min(maxW, Math.max(minW, longest));
+    };
+
+    const wNo = colW('no', '#', 2, 4);
+    const wItem = colW('item', 'Item', 6, 18);
+    const wQty = colW('qty', 'Qty', 3, 5);
+    const wRate = colW('rate', 'Rate', 6, 10);
+    const wTotal = colW('total', 'Total', 7, 11);
+    const wCust = colW('cust', 'Customer', 8, 18);
+    const wSt = 7;
+
     const pad = (str, len) => {
       const s = String(str ?? '');
-      return s.length >= len ? s.slice(0, len) : s + ' '.repeat(len - s.length);
+      return s.length > len ? s.slice(0, len - 1) + '.' : s + ' '.repeat(len - s.length);
     };
-    const header = `${pad('#', 3)} | ${pad('Item', 14)} | ${pad('Qty', 4)} | ${pad('Total', 9)} | ${pad('Customer', 12)} | St`;
-    const sep = '-'.repeat(header.length);
-    const rows = list.map((s, idx) => {
-      const no = pad(s.serialNo ?? idx + 1, 3);
-      const item = pad(s.item || '-', 14);
-      const qty = pad(s.quantity ?? 0, 4);
-      const total = pad('Rs.' + (Number(s.total) || 0).toLocaleString('en-IN'), 9);
-      const cust = pad(s.customer || 'Walk-in', 12);
-      const st = s.paymentStatus === 'pending' ? 'DUE' : 'OK';
-      return `${no} | ${item} | ${qty} | ${total} | ${cust} | ${st}`;
+
+    const line = (r) =>
+      `${pad(r.no, wNo)} | ${pad(r.item, wItem)} | ${pad(r.qty, wQty)} | ${pad(r.rate, wRate)} | ${pad(r.total, wTotal)} | ${pad(r.cust, wCust)} | ${pad(r.st, wSt)}`;
+
+    const header = line({
+      no: '#',
+      item: 'Item',
+      qty: 'Qty',
+      rate: 'Rate',
+      total: 'Total',
+      cust: 'Customer',
+      st: 'Status'
     });
-    return ['```', header, sep, ...rows, '```'].join('\n');
+    const sep = '-'.repeat(header.length);
+    const rows = rawRows.map(line);
+    const summary = this.formatSummary(list);
+    const footer = line({
+      no: '',
+      item: 'GRAND TOTAL',
+      qty: '',
+      rate: '',
+      total: 'Rs.' + Number(summary.grandTotal || 0).toLocaleString('en-IN'),
+      cust: '',
+      st: ''
+    });
+
+    return ['```', header, sep, ...rows, sep, footer, '```'].join('\n');
   }
 
   _buildWhatsAppNote(sales, soldByName, filename) {
@@ -233,9 +271,7 @@ class SpeakDataReport {
       `Total Entries: ${summary.saleCount}`,
       ``,
       `Sales Table:`,
-      ...list.map((s, idx) =>
-        `  ${s.serialNo ?? idx + 1}. ${s.item || '-'} | Qty: ${s.quantity ?? 0} | Rs.${Number(s.total || 0).toLocaleString('en-IN')} | ${s.customer || 'Walk-in'} | ${s.paymentStatus === 'pending' ? 'Pending' : 'Paid'}`
-      ),
+      this._buildTabularTable(list).replace(/```/g, '').trim(),
       ``,
       `By Customer:`,
       ...Object.entries(summary.byCustomer).map(([c, s]) =>

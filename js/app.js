@@ -302,12 +302,6 @@ class SpeakDataApp {
         syncThemeIcon();
       });
     }
-    const muteVoiceToggle = document.getElementById('mute-voice-toggle');
-    if (muteVoiceToggle) {
-      muteVoiceToggle.addEventListener('change', () => {
-        this.speech.configure({ muteVoice: muteVoiceToggle.checked });
-      });
-    }
 
     // Settings: save
     if (settingsSaveBtn) {
