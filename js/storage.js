@@ -298,7 +298,7 @@ class SpeakDataStorage {
     const record = await this._withStore('config', 'readonly', (store) => store.get('appSettings'));
     const defaults = {
       darkTheme: false,
-      textSize: 'auto',
+      textScale: 1,
       muteVoice: true,
       defaultWhatsApp: '',
       defaultEmail: '',

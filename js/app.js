@@ -302,10 +302,11 @@ class SpeakDataApp {
         syncThemeIcon();
       });
     }
-    const textSizeSelect = document.getElementById('settings-text-size');
-    if (textSizeSelect) {
-      textSizeSelect.addEventListener('change', () => {
-        document.documentElement.setAttribute('data-text-size', textSizeSelect.value || 'auto');
+    const textScaleSlider = document.getElementById('settings-text-scale');
+    if (textScaleSlider) {
+      textScaleSlider.addEventListener('input', () => {
+        const val = Number(textScaleSlider.value) || 1;
+        this._applyTextScale(val);
       });
     }
 
@@ -1034,7 +1035,7 @@ class SpeakDataApp {
       if (settings && settings.darkTheme) {
         document.documentElement.classList.add('dark-theme');
       }
-      document.documentElement.setAttribute('data-text-size', (settings && settings.textSize) || 'auto');
+      this._applyTextScale((settings && Number(settings.textScale)) || 1);
       const topbarThemeBtn = document.getElementById('topbar-theme-btn');
       if (topbarThemeBtn) {
         const isDark = document.documentElement.classList.contains('dark-theme');
@@ -1144,18 +1145,32 @@ class SpeakDataApp {
     } catch (_e) { /* ignore */ }
   }
 
+  _applyTextScale(scale) {
+    const num = Number(scale);
+    const clean = Number.isFinite(num) && num >= 0.8 && num <= 1.25 ? num : 1;
+    const isAuto = Math.abs(clean - 1) < 0.01;
+    document.documentElement.setAttribute('data-text-size', isAuto ? 'auto' : 'custom');
+    document.documentElement.style.setProperty('--user-text-scale', String(clean));
+    const labelEl = document.getElementById('settings-text-size-label');
+    if (labelEl) {
+      labelEl.textContent = isAuto ? 'Auto' : `${Math.round(clean * 100)}%`;
+    }
+  }
+
   async _populateSettingsForm() {
     try {
       const settings = await this.storage.getSettings();
       const toggle = document.getElementById('dark-theme-toggle');
-      const textSizeEl = document.getElementById('settings-text-size');
+      const textScaleEl = document.getElementById('settings-text-scale');
       const waInput = document.getElementById('settings-whatsapp');
       const emailInput = document.getElementById('settings-email');
       const scriptInput = document.getElementById('settings-gmail-script');
       const providerSelect = document.getElementById('settings-voice-provider');
       const whisperInput = document.getElementById('settings-whisper-key');
       if (toggle) toggle.checked = !!(settings && settings.darkTheme);
-      if (textSizeEl) textSizeEl.value = (settings && settings.textSize) || 'auto';
+      const scaleVal = (settings && Number(settings.textScale)) || 1;
+      if (textScaleEl) textScaleEl.value = String(scaleVal);
+      this._applyTextScale(scaleVal);
       if (waInput) waInput.value = (settings && settings.defaultWhatsApp) || '';
       if (emailInput) emailInput.value = (settings && settings.defaultEmail) || '';
       if (scriptInput) scriptInput.value = (settings && settings.gmailScriptUrl) || '';
@@ -1176,16 +1191,16 @@ class SpeakDataApp {
 
   async _saveSettings() {
     const toggle = document.getElementById('dark-theme-toggle');
-    const textSizeEl = document.getElementById('settings-text-size');
-    const muteToggle = document.getElementById('mute-voice-toggle');
+    const textScaleEl = document.getElementById('settings-text-scale');
     const waInput = document.getElementById('settings-whatsapp');
     const emailInput = document.getElementById('settings-email');
     const scriptInput = document.getElementById('settings-gmail-script');
     const providerSelect = document.getElementById('settings-voice-provider');
     const whisperInput = document.getElementById('settings-whisper-key');
+    const scaleVal = textScaleEl ? Number(textScaleEl.value) || 1 : 1;
     const settings = {
       darkTheme: toggle ? toggle.checked : false,
-      textSize: textSizeEl ? textSizeEl.value : 'auto',
+      textScale: scaleVal,
       muteVoice: muteToggle ? muteToggle.checked : false,
       defaultWhatsApp: waInput ? waInput.value.trim() : '',
       defaultEmail: emailInput ? emailInput.value.trim() : '',
@@ -1204,7 +1219,7 @@ class SpeakDataApp {
       muteVoice: settings.muteVoice
     });
     document.documentElement.classList.toggle('dark-theme', settings.darkTheme);
-    document.documentElement.setAttribute('data-text-size', settings.textSize || 'auto');
+    this._applyTextScale(settings.textScale || 1);
     this.ui.showToast('Settings saved! ✓', 'success');
   }
 
