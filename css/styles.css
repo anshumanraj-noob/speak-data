@@ -2578,3 +2578,85 @@ html.dark-theme .guide-example-box {
     height: 100%;
   }
 }
+
+/* ===================================================
+   SPEAK DATA — Responsive & Manual Text Size Scaling
+   =================================================== */
+@media (max-width: 639px) {
+  html[data-text-size="auto"] body,
+  html:not([data-text-size]) body {
+    font-size: 14px;
+  }
+
+  html[data-text-size="auto"] .greeting-text,
+  html:not([data-text-size]) .greeting-text {
+    font-size: 14px;
+  }
+
+  html[data-text-size="auto"] h2,
+  html:not([data-text-size]) h2 {
+    font-size: 17px;
+  }
+
+  html[data-text-size="auto"] .bb-sale-title,
+  html:not([data-text-size]) .bb-sale-title {
+    font-size: 15px;
+  }
+
+  html[data-text-size="auto"] .bb-sale-meta,
+  html:not([data-text-size]) .bb-sale-meta {
+    font-size: 13px;
+  }
+
+  html[data-text-size="auto"] .bb-sale-total,
+  html:not([data-text-size]) .bb-sale-total {
+    font-size: 16px;
+  }
+
+  html[data-text-size="auto"] .bb-table,
+  html:not([data-text-size]) .bb-table {
+    font-size: 13px;
+  }
+
+  html[data-text-size="auto"] .bb-input,
+  html:not([data-text-size]) .bb-input {
+    font-size: 15px;
+    min-height: 46px;
+  }
+
+  html[data-text-size="auto"] .bb-btn,
+  html:not([data-text-size]) .bb-btn {
+    font-size: 15px;
+    min-height: 48px;
+  }
+
+  html[data-text-size="auto"] .bb-btn-sm,
+  html:not([data-text-size]) .bb-btn-sm {
+    font-size: 13px;
+    min-height: 40px;
+  }
+
+  html[data-text-size="auto"] #grand-total-bar,
+  html:not([data-text-size]) #grand-total-bar {
+    font-size: 15px;
+    padding: 11px 14px;
+  }
+
+  html[data-text-size="auto"] #grand-total-bar strong,
+  html:not([data-text-size]) #grand-total-bar strong {
+    font-size: 17px;
+  }
+}
+
+/* Manual text size overrides */
+html[data-text-size="small"] #main-content {
+  zoom: 0.88;
+}
+
+html[data-text-size="medium"] #main-content {
+  zoom: 1;
+}
+
+html[data-text-size="large"] #main-content {
+  zoom: 1.14;
+}
