@@ -99,10 +99,18 @@
       <!-- Dashboard View -->
       <section id="dashboard-view" class="hidden" aria-label="Sales Dashboard">
         <div class="dashboard-header">
-          <h2>📊 Today's Dashboard</h2>
-          <button type="button" id="dashboard-send-report-btn" class="bb-btn bb-btn-success bb-btn-sm">
-            📤 Send Report
-          </button>
+          <h2>📊 Dashboard</h2>
+          <div class="edit-header-actions">
+            <select id="dash-range-filter" class="bb-filter-select" aria-label="Dashboard date range">
+              <option value="today">Today</option>
+              <option value="yesterday">Yesterday</option>
+              <option value="week">Last 7 Days</option>
+              <option value="all">All Time</option>
+            </select>
+            <button type="button" id="dashboard-send-report-btn" class="bb-btn bb-btn-success bb-btn-sm">
+              📤 Send Report
+            </button>
+          </div>
         </div>
         <div id="dashboard-content"></div>
       </section>
@@ -111,7 +119,7 @@
       <section id="edit-view" class="hidden" aria-label="Edit Today's Sales">
         <div class="edit-header">
           <div class="sales-section-header" style="margin-top:0;">
-            <h2>📝 Today's Sales</h2>
+            <h2>📝 Sales Ledger</h2>
             <div class="edit-header-actions">
               <button type="button" id="edit-voice-btn" class="bb-btn bb-btn-primary bb-btn-sm" aria-label="Voice edit a row">
                 🎤 Voice Edit
@@ -120,6 +128,24 @@
                 📤 Send Report
               </button>
             </div>
+          </div>
+          <div class="bb-filter-bar">
+            <select id="edit-range-filter" class="bb-filter-select" aria-label="Filter by date">
+              <option value="today">Today</option>
+              <option value="yesterday">Yesterday</option>
+              <option value="week">Last 7 Days</option>
+              <option value="all">All Time</option>
+            </select>
+            <input
+              type="search"
+              id="edit-search-input"
+              class="bb-filter-search"
+              placeholder="Search item or customer..."
+              aria-label="Search sales"
+            />
+            <button type="button" id="edit-pending-filter" class="bb-filter-pill" aria-pressed="false">
+              ⏳ Pending Only
+            </button>
           </div>
           <p class="edit-hint">Tap Item, Qty, Price, Total, Customer, or Payment to edit. Or tap Voice Edit and say "change row 3 price to 1,200".</p>
         </div>
@@ -164,6 +190,25 @@
                 autocomplete="off"
               />
               <button type="button" id="settings-add-product-btn" class="bb-btn bb-btn-primary bb-btn-sm">+ Add</button>
+            </div>
+          </div>
+
+          <!-- Default Customers -->
+          <div class="settings-card">
+            <h3 class="settings-section-title">👥 Default Customers</h3>
+            <p class="settings-desc" style="margin:0 0 10px 0;">
+              Add regular customers/vendors here. AI &amp; Edit tab will use these tags to recognize and select names accurately.
+            </p>
+            <div id="settings-customers-tags" class="bb-tag-list"></div>
+            <div class="demo-voice-row" style="margin-top:10px;">
+              <input
+                type="text"
+                id="settings-customer-input"
+                class="bb-input"
+                placeholder="Add customer (e.g. Ashok Furniture)"
+                autocomplete="off"
+              />
+              <button type="button" id="settings-add-customer-btn" class="bb-btn bb-btn-primary bb-btn-sm">+ Add</button>
             </div>
           </div>
 

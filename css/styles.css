@@ -1955,3 +1955,88 @@ html.dark-theme .bb-tag-chip {
 html.dark-theme .bb-tag-remove {
   background: rgba(255, 255, 255, 0.16);
 }
+
+/* Filter Bar (Edit & Dashboard) */
+.bb-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 10px 0 8px 0;
+}
+
+.bb-filter-select {
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--color-border-strong, #cbd5e1);
+  background: var(--color-card, #ffffff);
+  color: var(--color-text, #0f172a);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bb-filter-search {
+  flex: 1;
+  min-width: 140px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--color-border-strong, #cbd5e1);
+  background: var(--color-card, #ffffff);
+  color: var(--color-text, #0f172a);
+  font-size: 14px;
+}
+
+.bb-filter-pill {
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--color-border-strong, #cbd5e1);
+  background: var(--color-card, #ffffff);
+  color: var(--color-text, #0f172a);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bb-filter-pill.active {
+  background: var(--color-warning-light, #FFF3E0);
+  color: var(--color-warning, #E65100);
+  border-color: var(--color-warning, #E65100);
+}
+
+/* Dashboard Pending Udhar Row */
+.dash-row-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dash-mark-done-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--color-success, #16a34a);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+html.dark-theme .bb-filter-select,
+html.dark-theme .bb-filter-search,
+html.dark-theme .bb-filter-pill {
+  background: #1e293b;
+  color: #f1f5f9;
+  border-color: #475569;
+}
+
+html.dark-theme .bb-filter-pill.active {
+  background: #431407;
+  color: #fdba74;
+  border-color: #ea580c;
+}

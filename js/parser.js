@@ -1500,7 +1500,7 @@ class SpeakDataParser {
    * Use Groq / OpenAI LLM to accurately parse multilingual / Devanagari / Bengali / Hinglish
    * sales transcripts into clean English structured fields, matching known vocabulary.
    */
-  async parseWithAI(transcript, vocabulary = {}, { apiKey = '', provider = 'auto', defaultProducts = [] } = {}) {
+  async parseWithAI(transcript, vocabulary = {}, { apiKey = '', provider = 'auto', defaultProducts = [], defaultCustomers = [] } = {}) {
     const clean = String(transcript || '').trim();
     const key = String(apiKey || '').trim();
     if (!clean || !key || provider === 'browser') {
@@ -1520,6 +1520,9 @@ class SpeakDataParser {
       ? defaultProducts
       : knownItems;
     const knownCustomers = Array.isArray(vocabulary.customers) ? vocabulary.customers : [];
+    const catalogCustomers = Array.isArray(defaultCustomers) && defaultCustomers.length > 0
+      ? [...new Set([...defaultCustomers, ...knownCustomers])]
+      : knownCustomers;
 
     const systemPrompt = [
       'You are a structured sales-log extractor for an Indian shopkeeper app (Speak Data).',
@@ -1536,7 +1539,7 @@ class SpeakDataParser {
       'STRICT RULES:',
       '1. Always write "item" and "customer" in clean Title-Case English (transliterate Devanagari/Bengali: "इन्वर्टर स्टेंड" -> "Inverter Stand", "अशोक furniture" -> "Ashok Furniture", "निर्मल फरनीचर्स" -> "Nirmal Furniture").',
       '2. IMPORTANT — PRODUCT CATALOG MATCHING: This business primarily sells the products listed in "defaultProducts". Whenever the spoken item is in Hindi/English/Bengali or phonetically close/misheard (e.g. "फिश टैंक" / "फ्रिज स्टैंड" -> "Fridge Stand"), ALWAYS map "item" to the exact matching name in "defaultProducts"!',
-      '3. Match "customer" against "knownCustomers" if phonetically similar.',
+      '3. IMPORTANT — CUSTOMER CATALOG MATCHING: Match "customer" to the closest name in "defaultCustomers" / "knownCustomers" if phonetically similar (e.g. "अशोक" / "Ashok" -> "Ashok Furniture", "निर्मल फरनीचर्स" -> "Nirmal Furniture").',
       '3. NEVER include filler/ASR-noise words like "ko", "ke", "se", "piece", "pcs", "bika", "by का", "sold", "ke hisaab se", "wala", "rupaye", "each", "uska", "ho chuka hai" inside item or customer.',
       '4. If customer name is NOT clearly mentioned, set "customer" to null.',
       '5. "ke hisaab se" / "each" / "per piece" / "wala" / "rate" means pricePerUnit. If user says "total 5000" for 10 pcs, divide to get pricePerUnit = 500.',
@@ -1552,6 +1555,7 @@ class SpeakDataParser {
     const userPrompt = JSON.stringify({
       transcript: clean,
       defaultProducts: catalogProducts,
+      defaultCustomers: catalogCustomers,
       knownItems,
       knownCustomers
     });

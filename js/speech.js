@@ -25,6 +25,7 @@ class SpeakDataSpeech {
     this.voiceProvider = 'auto';
     this.whisperApiKey = '';
     this.defaultProducts = ['Inverter Stand', 'Fridge Stand'];
+    this.defaultCustomers = ['Nirmal Furniture', 'Ashok Furniture', 'Rahim Stores', 'Gupta Electronics'];
     this._mediaRecorder = null;
     this._audioChunks = [];
     this._isWhisperRecording = false;
@@ -38,10 +39,11 @@ class SpeakDataSpeech {
     this._lastWaveformTime = 0;
   }
 
-  configure({ voiceProvider, whisperApiKey, defaultProducts } = {}) {
+  configure({ voiceProvider, whisperApiKey, defaultProducts, defaultCustomers } = {}) {
     if (voiceProvider) this.voiceProvider = voiceProvider;
     if (typeof whisperApiKey === 'string') this.whisperApiKey = whisperApiKey.trim();
     if (Array.isArray(defaultProducts)) this.defaultProducts = defaultProducts;
+    if (Array.isArray(defaultCustomers)) this.defaultCustomers = defaultCustomers;
   }
 
   isWhisperActive() {
@@ -206,9 +208,12 @@ class SpeakDataSpeech {
     const productHint = Array.isArray(this.defaultProducts) && this.defaultProducts.length > 0
       ? `Products: ${this.defaultProducts.join(', ')}. `
       : '';
+    const customerHint = Array.isArray(this.defaultCustomers) && this.defaultCustomers.length > 0
+      ? `Customers: ${this.defaultCustomers.join(', ')}. `
+      : '';
     formData.append(
       'prompt',
-      `${productHint}Inverter stand bika, Fridge stand bika, Ashok Furniture ko, 1000 rupaye ke hisaab se, payment ho chuka hai.`
+      `${productHint}${customerHint}Inverter stand bika, Fridge stand bika, Ashok Furniture ko, 1000 rupaye ke hisaab se, payment ho chuka hai.`
     );
 
     try {

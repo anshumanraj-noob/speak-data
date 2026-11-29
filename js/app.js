@@ -11,6 +11,11 @@ class SpeakDataApp {
     this.todaySales = [];
     this.vocabulary = { items: [], customers: [] };
     this.defaultProducts = ['Inverter Stand', 'Fridge Stand'];
+    this.defaultCustomers = ['Nirmal Furniture', 'Ashok Furniture', 'Rahim Stores', 'Gupta Electronics'];
+    this.editRange = 'today';
+    this.editSearch = '';
+    this.editPendingOnly = false;
+    this.dashRange = 'today';
     this.isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
 
     this._pendingSale = null;
@@ -24,6 +29,7 @@ class SpeakDataApp {
       todaySales: [],
       vocabulary: this.vocabulary,
       defaultProducts: this.defaultProducts,
+      defaultCustomers: this.defaultCustomers,
       isOnline: this.isOnline,
       speech: this.speech
     };
@@ -295,6 +301,63 @@ class SpeakDataApp {
       });
     }
 
+    const addCustomerBtn = document.getElementById('settings-add-customer-btn');
+    const customerInput = document.getElementById('settings-customer-input');
+    if (addCustomerBtn && customerInput) {
+      const handleAddCustomer = () => {
+        const val = customerInput.value.trim();
+        if (!val) return;
+        if (!this.defaultCustomers.some((c) => c.toLowerCase() === val.toLowerCase())) {
+          this.defaultCustomers.push(val);
+          window.SpeakData.defaultCustomers = this.defaultCustomers;
+          this._renderCustomerTags();
+          this._persistDefaultCustomers();
+        }
+        customerInput.value = '';
+        customerInput.focus();
+      };
+      addCustomerBtn.addEventListener('click', handleAddCustomer);
+      customerInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleAddCustomer();
+        }
+      });
+    }
+
+    // Edit & Dashboard history / search / pending filters
+    const editRangeEl = document.getElementById('edit-range-filter');
+    const editSearchEl = document.getElementById('edit-search-input');
+    const editPendingEl = document.getElementById('edit-pending-filter');
+    const dashRangeEl = document.getElementById('dash-range-filter');
+
+    if (editRangeEl) {
+      editRangeEl.addEventListener('change', () => {
+        this.editRange = editRangeEl.value || 'today';
+        this._renderEditTable();
+      });
+    }
+    if (editSearchEl) {
+      editSearchEl.addEventListener('input', () => {
+        this.editSearch = editSearchEl.value.trim().toLowerCase();
+        this._renderEditTable();
+      });
+    }
+    if (editPendingEl) {
+      editPendingEl.addEventListener('click', () => {
+        this.editPendingOnly = !this.editPendingOnly;
+        editPendingEl.classList.toggle('active', this.editPendingOnly);
+        editPendingEl.setAttribute('aria-pressed', String(this.editPendingOnly));
+        this._renderEditTable();
+      });
+    }
+    if (dashRangeEl) {
+      dashRangeEl.addEventListener('change', () => {
+        this.dashRange = dashRangeEl.value || 'today';
+        this._renderDashboard();
+      });
+    }
+
     // Report share modal controls
     if (reportModalClose) {
       reportModalClose.addEventListener('click', () => this._hideReportModal());
@@ -388,7 +451,7 @@ class SpeakDataApp {
     // Try AI smart parser first when Groq/OpenAI key is available
     const vocabForParse = {
       items: [...new Set([...(this.defaultProducts || []), ...((this.vocabulary && this.vocabulary.items) || [])])],
-      customers: (this.vocabulary && this.vocabulary.customers) || []
+      customers: [...new Set([...(this.defaultCustomers || []), ...((this.vocabulary && this.vocabulary.customers) || [])])]
     };
 
     let parsed = null;
@@ -397,7 +460,8 @@ class SpeakDataApp {
       const aiResult = await this.parser.parseWithAI(clean, vocabForParse, {
         apiKey: this.speech.whisperApiKey,
         provider: this.speech.voiceProvider,
-        defaultProducts: this.defaultProducts
+        defaultProducts: this.defaultProducts,
+        defaultCustomers: this.defaultCustomers
       });
       this._setMicUIState(false, 'Tap to speak');
       if (aiResult) {
@@ -655,11 +719,23 @@ class SpeakDataApp {
     }
   }
 
-  _renderEditTable() {
-    this.ui.showEditTable(this.todaySales, {
+  async _renderEditTable() {
+    const baseSales = await this.storage.getSalesByRange(this.editRange || 'today');
+    const filtered = baseSales.filter((s) => {
+      if (this.editPendingOnly && s.paymentStatus !== 'pending') return false;
+      if (this.editSearch) {
+        const q = this.editSearch;
+        const hay = `${s.item || ''} ${s.customer || ''} ${s.narration || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    this.ui.showEditTable(filtered, {
       defaultProducts: this.defaultProducts,
+      defaultCustomers: this.defaultCustomers,
       onUpdate: async (id, field, value) => {
-        const entry = this.todaySales.find((s) => s.id === id);
+        const entry = await this.storage.getSaleById(id);
         if (!entry) return;
 
         const changes = { [field]: value, edited: true };
@@ -773,12 +849,14 @@ class SpeakDataApp {
     if (active) active.classList.add('active');
   }
 
-  _renderDashboard() {
+  async _renderDashboard() {
     const container = document.getElementById('dashboard-content');
     if (!container) return;
-    const sales = this.todaySales;
+    const range = this.dashRange || 'today';
+    const sales = await this.storage.getSalesByRange(range);
     const summary = this.report.formatSummary(sales);
     const formatINR = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+    const rangeLabel = { today: 'today', yesterday: 'yesterday', week: 'in last 7 days', all: 'all time' }[range] || 'today';
 
     const paidPct = summary.grandTotal > 0 ? Math.round((summary.totalPaid / summary.grandTotal) * 100) : 0;
     const pendingPct = 100 - paidPct;
@@ -789,16 +867,17 @@ class SpeakDataApp {
     const topCustomers = Object.entries(summary.byCustomer)
       .sort((a, b) => b[1].totalAmount - a[1].totalAmount)
       .slice(0, 5);
+    const pendingEntries = sales.filter((s) => s && s.paymentStatus === 'pending');
 
     container.innerHTML = `
       <div class="dash-cards">
         <div class="dash-card dash-card-primary">
           <div class="dash-card-label">Grand Total</div>
           <div class="dash-card-value">${formatINR(summary.grandTotal)}</div>
-          <div class="dash-card-sub">${summary.saleCount} entries today</div>
+          <div class="dash-card-sub">${summary.saleCount} entries ${rangeLabel}</div>
         </div>
         <div class="dash-card dash-card-success">
-          <div class="dash-card-label">✅ Paid</div>
+          <div class="dash-card-label">✅ Done</div>
           <div class="dash-card-value">${formatINR(summary.totalPaid)}</div>
           <div class="dash-card-sub">${paidPct}% of total</div>
         </div>
@@ -811,7 +890,7 @@ class SpeakDataApp {
 
       <div class="dash-progress-bar-wrap">
         <div class="dash-progress-labels">
-          <span>Paid ${paidPct}%</span><span>Pending ${pendingPct}%</span>
+          <span>Done ${paidPct}%</span><span>Pending ${pendingPct}%</span>
         </div>
         <div class="dash-progress-bar">
           <div class="dash-progress-fill dash-fill-paid" style="width:${paidPct}%"></div>
@@ -819,12 +898,27 @@ class SpeakDataApp {
         </div>
       </div>
 
+      ${pendingEntries.length > 0 ? `
+      <div class="dash-section">
+        <h3 class="dash-section-title">⏳ Pending Udhar (${pendingEntries.length})</h3>
+        ${pendingEntries.map((entry) => `
+          <div class="dash-row">
+            <div class="dash-row-info">
+              <span class="dash-row-label">${this.ui._escapeHtml(entry.customer || 'Walk-in')}</span>
+              <span class="dash-row-qty">${this.ui._escapeHtml(entry.item || 'Item')} × ${entry.quantity ?? 0}</span>
+            </div>
+            <span class="dash-row-amount">${formatINR(entry.total)}</span>
+            <button type="button" class="dash-mark-done-btn" data-mark-done="${this.ui._escapeHtml(entry.id)}">✓ Done</button>
+          </div>
+        `).join('')}
+      </div>` : ''}
+
       ${topItems.length > 0 ? `
       <div class="dash-section">
         <h3 class="dash-section-title">🛒 Top Items</h3>
         ${topItems.map(([item, s]) => `
           <div class="dash-row">
-            <span class="dash-row-label">${item}</span>
+            <span class="dash-row-label">${this.ui._escapeHtml(item)}</span>
             <span class="dash-row-qty">${s.totalQty} pcs</span>
             <span class="dash-row-amount">${formatINR(s.totalAmount)}</span>
           </div>
@@ -836,15 +930,25 @@ class SpeakDataApp {
         <h3 class="dash-section-title">👥 Top Customers</h3>
         ${topCustomers.map(([cust, s]) => `
           <div class="dash-row">
-            <span class="dash-row-label">${cust}</span>
-            <span class="dash-row-status ${s.pending > 0 ? 'pending' : 'paid'}">${s.pending > 0 ? '⏳ ' + formatINR(s.pending) + ' due' : '✅ Paid'}</span>
+            <span class="dash-row-label">${this.ui._escapeHtml(cust)}</span>
+            <span class="dash-row-status ${s.pending > 0 ? 'pending' : 'paid'}">${s.pending > 0 ? '⏳ ' + formatINR(s.pending) + ' due' : '✅ Done'}</span>
             <span class="dash-row-amount">${formatINR(s.totalAmount)}</span>
           </div>
         `).join('')}
       </div>` : ''}
 
-      ${sales.length === 0 ? '<p class="dash-empty">No sales yet today. Tap Mic and speak your first sale!</p>' : ''}
+      ${sales.length === 0 ? `<p class="dash-empty">No sales ${rangeLabel}.</p>` : ''}
     `;
+
+    container.querySelectorAll('[data-mark-done]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-mark-done');
+        await this.storage.updateSale(id, { paymentStatus: 'paid', edited: true });
+        await this._refreshSales();
+        await this._renderDashboard();
+        this.ui.showToast('Marked as Done ✓', 'success');
+      });
+    });
   }
 
   async _applyStoredSettings() {
@@ -857,11 +961,16 @@ class SpeakDataApp {
         this.defaultProducts = Array.isArray(settings.defaultProducts)
           ? settings.defaultProducts
           : ['Inverter Stand', 'Fridge Stand'];
+        this.defaultCustomers = Array.isArray(settings.defaultCustomers)
+          ? settings.defaultCustomers
+          : ['Nirmal Furniture', 'Ashok Furniture', 'Rahim Stores', 'Gupta Electronics'];
         window.SpeakData.defaultProducts = this.defaultProducts;
+        window.SpeakData.defaultCustomers = this.defaultCustomers;
         this.speech.configure({
           voiceProvider: settings.voiceProvider,
           whisperApiKey: settings.whisperApiKey,
-          defaultProducts: this.defaultProducts
+          defaultProducts: this.defaultProducts,
+          defaultCustomers: this.defaultCustomers
         });
       }
     } catch (_e) { /* ignore */ }
@@ -908,6 +1017,47 @@ class SpeakDataApp {
     } catch (_e) { /* ignore */ }
   }
 
+  _renderCustomerTags() {
+    const container = document.getElementById('settings-customers-tags');
+    if (!container) return;
+    if (!Array.isArray(this.defaultCustomers) || this.defaultCustomers.length === 0) {
+      container.innerHTML = '<span class="settings-desc">No default customers yet. Add one below.</span>';
+      return;
+    }
+    container.innerHTML = this.defaultCustomers
+      .map(
+        (cust, idx) => `
+          <span class="bb-tag-chip">
+            <span>${this.ui._escapeHtml(cust)}</span>
+            <button type="button" class="bb-tag-remove" data-cust-idx="${idx}" aria-label="Remove ${this.ui._escapeHtml(cust)}">×</button>
+          </span>
+        `
+      )
+      .join('');
+
+    container.querySelectorAll('[data-cust-idx]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-cust-idx'));
+        if (Number.isInteger(idx) && idx >= 0 && idx < this.defaultCustomers.length) {
+          this.defaultCustomers.splice(idx, 1);
+          window.SpeakData.defaultCustomers = this.defaultCustomers;
+          this._renderCustomerTags();
+          this._persistDefaultCustomers();
+        }
+      });
+    });
+  }
+
+  async _persistDefaultCustomers() {
+    try {
+      const settings = await this.storage.getSettings();
+      settings.defaultCustomers = this.defaultCustomers;
+      await this.storage.saveSettings(settings);
+      this.speech.configure({ defaultCustomers: this.defaultCustomers });
+      this.ui.showToast('Customers updated ✓', 'success');
+    } catch (_e) { /* ignore */ }
+  }
+
   async _populateSettingsForm() {
     try {
       const settings = await this.storage.getSettings();
@@ -926,8 +1076,13 @@ class SpeakDataApp {
       this.defaultProducts = Array.isArray(settings && settings.defaultProducts)
         ? settings.defaultProducts
         : ['Inverter Stand', 'Fridge Stand'];
+      this.defaultCustomers = Array.isArray(settings && settings.defaultCustomers)
+        ? settings.defaultCustomers
+        : ['Nirmal Furniture', 'Ashok Furniture', 'Rahim Stores', 'Gupta Electronics'];
       window.SpeakData.defaultProducts = this.defaultProducts;
+      window.SpeakData.defaultCustomers = this.defaultCustomers;
       this._renderProductTags();
+      this._renderCustomerTags();
     } catch (_e) { /* ignore */ }
   }
 
@@ -945,13 +1100,15 @@ class SpeakDataApp {
       gmailScriptUrl: scriptInput ? scriptInput.value.trim() : '',
       voiceProvider: providerSelect ? providerSelect.value : 'auto',
       whisperApiKey: whisperInput ? whisperInput.value.trim() : '',
-      defaultProducts: this.defaultProducts
+      defaultProducts: this.defaultProducts,
+      defaultCustomers: this.defaultCustomers
     };
     await this.storage.saveSettings(settings);
     this.speech.configure({
       voiceProvider: settings.voiceProvider,
       whisperApiKey: settings.whisperApiKey,
-      defaultProducts: this.defaultProducts
+      defaultProducts: this.defaultProducts,
+      defaultCustomers: this.defaultCustomers
     });
     document.documentElement.classList.toggle('dark-theme', settings.darkTheme);
     this.ui.showToast('Settings saved! ✓', 'success');

@@ -124,16 +124,39 @@ class SpeakDataStorage {
   }
 
   async getTodaySales() {
+    return this.getSalesByRange('today');
+  }
+
+  async getSalesByRange(range = 'today') {
     const all = await this.getAllSales();
-    const todayKey = this._getTodayKey();
-    const today = all.filter((s) => {
+    const now = new Date();
+    const todayKey = this._getTodayKey(now);
+    const yesterdayDt = new Date(now);
+    yesterdayDt.setDate(now.getDate() - 1);
+    const yesterdayKey = this._getTodayKey(yesterdayDt);
+    const weekStart = new Date(now);
+    weekStart.setDate(now.getDate() - 6);
+    weekStart.setHours(0, 0, 0, 0);
+
+    const filtered = all.filter((s) => {
       if (!s || !s.timestamp) return false;
       const dt = new Date(s.timestamp);
       if (Number.isNaN(dt.getTime())) return false;
+      if (range === 'all') return true;
+      if (range === 'yesterday') return this._getTodayKey(dt) === yesterdayKey;
+      if (range === 'week') return dt.getTime() >= weekStart.getTime();
       return this._getTodayKey(dt) === todayKey;
     });
-    today.sort((a, b) => (Number(a.serialNo) || 0) - (Number(b.serialNo) || 0));
-    return today;
+
+    filtered.sort((a, b) => {
+      const ta = new Date(a.timestamp || 0).getTime();
+      const tb = new Date(b.timestamp || 0).getTime();
+      if (range === 'today' || range === 'yesterday') {
+        return (Number(a.serialNo) || 0) - (Number(b.serialNo) || 0);
+      }
+      return tb - ta;
+    });
+    return filtered;
   }
 
   async getSaleById(id) {
@@ -279,7 +302,8 @@ class SpeakDataStorage {
       gmailScriptUrl: '',
       voiceProvider: 'auto',
       whisperApiKey: '',
-      defaultProducts: ['Inverter Stand', 'Fridge Stand']
+      defaultProducts: ['Inverter Stand', 'Fridge Stand'],
+      defaultCustomers: ['Nirmal Furniture', 'Ashok Furniture', 'Rahim Stores', 'Gupta Electronics']
     };
     if (!record || !record.value) return defaults;
     return {
@@ -287,7 +311,10 @@ class SpeakDataStorage {
       ...record.value,
       defaultProducts: Array.isArray(record.value.defaultProducts)
         ? record.value.defaultProducts
-        : defaults.defaultProducts
+        : defaults.defaultProducts,
+      defaultCustomers: Array.isArray(record.value.defaultCustomers)
+        ? record.value.defaultCustomers
+        : defaults.defaultCustomers
     };
   }
 
