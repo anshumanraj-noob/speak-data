@@ -24,6 +24,7 @@ class SpeakDataSpeech {
 
     this.voiceProvider = 'auto';
     this.whisperApiKey = '';
+    this.muted = false;
     this.defaultProducts = ['Inverter Stand', 'Fridge Stand'];
     this.defaultCustomers = ['Nirmal Furniture', 'Ashok Furniture', 'Rahim Stores', 'Gupta Electronics'];
     this._mediaRecorder = null;
@@ -39,11 +40,12 @@ class SpeakDataSpeech {
     this._lastWaveformTime = 0;
   }
 
-  configure({ voiceProvider, whisperApiKey, defaultProducts, defaultCustomers } = {}) {
+  configure({ voiceProvider, whisperApiKey, defaultProducts, defaultCustomers, muteVoice } = {}) {
     if (voiceProvider) this.voiceProvider = voiceProvider;
     if (typeof whisperApiKey === 'string') this.whisperApiKey = whisperApiKey.trim();
     if (Array.isArray(defaultProducts)) this.defaultProducts = defaultProducts;
     if (Array.isArray(defaultCustomers)) this.defaultCustomers = defaultCustomers;
+    if (typeof muteVoice === 'boolean') this.muted = muteVoice;
   }
 
   isWhisperActive() {
@@ -251,7 +253,7 @@ class SpeakDataSpeech {
   }
 
   speak(text) {
-    if (!text || typeof text !== 'string' || !text.trim()) {
+    if (this.muted || !text || typeof text !== 'string' || !text.trim()) {
       return Promise.resolve();
     }
 

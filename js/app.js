@@ -260,10 +260,16 @@ class SpeakDataApp {
       });
     }
 
-    // Settings: dark theme toggle (live preview)
+    // Settings: dark theme & mute voice toggles (live preview)
     if (darkThemeToggle) {
       darkThemeToggle.addEventListener('change', () => {
         document.documentElement.classList.toggle('dark-theme', darkThemeToggle.checked);
+      });
+    }
+    const muteVoiceToggle = document.getElementById('mute-voice-toggle');
+    if (muteVoiceToggle) {
+      muteVoiceToggle.addEventListener('change', () => {
+        this.speech.configure({ muteVoice: muteVoiceToggle.checked });
       });
     }
 
@@ -970,7 +976,8 @@ class SpeakDataApp {
           voiceProvider: settings.voiceProvider,
           whisperApiKey: settings.whisperApiKey,
           defaultProducts: this.defaultProducts,
-          defaultCustomers: this.defaultCustomers
+          defaultCustomers: this.defaultCustomers,
+          muteVoice: Boolean(settings.muteVoice)
         });
       }
     } catch (_e) { /* ignore */ }
@@ -1062,12 +1069,14 @@ class SpeakDataApp {
     try {
       const settings = await this.storage.getSettings();
       const toggle = document.getElementById('dark-theme-toggle');
+      const muteToggle = document.getElementById('mute-voice-toggle');
       const waInput = document.getElementById('settings-whatsapp');
       const emailInput = document.getElementById('settings-email');
       const scriptInput = document.getElementById('settings-gmail-script');
       const providerSelect = document.getElementById('settings-voice-provider');
       const whisperInput = document.getElementById('settings-whisper-key');
       if (toggle) toggle.checked = !!(settings && settings.darkTheme);
+      if (muteToggle) muteToggle.checked = !!(settings && settings.muteVoice);
       if (waInput) waInput.value = (settings && settings.defaultWhatsApp) || '';
       if (emailInput) emailInput.value = (settings && settings.defaultEmail) || '';
       if (scriptInput) scriptInput.value = (settings && settings.gmailScriptUrl) || '';
@@ -1088,6 +1097,7 @@ class SpeakDataApp {
 
   async _saveSettings() {
     const toggle = document.getElementById('dark-theme-toggle');
+    const muteToggle = document.getElementById('mute-voice-toggle');
     const waInput = document.getElementById('settings-whatsapp');
     const emailInput = document.getElementById('settings-email');
     const scriptInput = document.getElementById('settings-gmail-script');
@@ -1095,6 +1105,7 @@ class SpeakDataApp {
     const whisperInput = document.getElementById('settings-whisper-key');
     const settings = {
       darkTheme: toggle ? toggle.checked : false,
+      muteVoice: muteToggle ? muteToggle.checked : false,
       defaultWhatsApp: waInput ? waInput.value.trim() : '',
       defaultEmail: emailInput ? emailInput.value.trim() : '',
       gmailScriptUrl: scriptInput ? scriptInput.value.trim() : '',
@@ -1108,7 +1119,8 @@ class SpeakDataApp {
       voiceProvider: settings.voiceProvider,
       whisperApiKey: settings.whisperApiKey,
       defaultProducts: this.defaultProducts,
-      defaultCustomers: this.defaultCustomers
+      defaultCustomers: this.defaultCustomers,
+      muteVoice: settings.muteVoice
     });
     document.documentElement.classList.toggle('dark-theme', settings.darkTheme);
     this.ui.showToast('Settings saved! ✓', 'success');
