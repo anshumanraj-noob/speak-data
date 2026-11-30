@@ -778,46 +778,156 @@ class SpeakDataUI {
     }
 
     container.innerHTML = `
-      <div class="bb-card">
-        <h1 class="bb-title">Owner Report Setup</h1>
-        <p class="bb-subtitle">Choose where to send your daily sales report.</p>
-        <form id="bb-setup-form" novalidate>
-          <div class="bb-form-group">
-            <span class="bb-label">Send Report By</span>
-            <div class="bb-radio-group">
-              <label class="bb-radio-card selected" id="bb-channel-email-label">
-                <input type="radio" name="bb-report-channel" value="email" checked />
-                <span>Email</span>
-              </label>
-              <label class="bb-radio-card" id="bb-channel-whatsapp-label">
-                <input type="radio" name="bb-report-channel" value="whatsapp" />
-                <span>WhatsApp</span>
-              </label>
+      <div class="bb-login-split">
+        <div class="bb-login-hero">
+          <div class="bb-login-hero-bg" aria-hidden="true">
+            <svg class="bb-bg-waves" viewBox="0 0 600 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="300" cy="280" r="140" stroke="#F8CB46" stroke-opacity="0.06" stroke-width="1.5"/>
+              <circle cx="300" cy="280" r="200" stroke="#F8CB46" stroke-opacity="0.045" stroke-width="1.5" stroke-dasharray="8 8"/>
+              <circle cx="300" cy="280" r="260" stroke="#FFFFFF" stroke-opacity="0.035" stroke-width="1"/>
+              <path d="M40 460 Q 150 420, 260 460 T 480 460 T 600 460" stroke="#F8CB46" stroke-opacity="0.08" stroke-width="2" fill="none"/>
+              <path d="M0 490 Q 140 450, 280 490 T 560 490" stroke="#FFFFFF" stroke-opacity="0.05" stroke-width="1.5" fill="none"/>
+            </svg>
+          </div>
+
+          <div class="bb-login-hero-top">
+            <div class="bb-login-brand">
+              <span class="bb-login-brand-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+              </span>
+              <span class="bb-login-brand-text">Speak<span>Data</span></span>
+            </div>
+            <span class="bb-login-step-pill">Step 2 of 3 · Setup</span>
+          </div>
+
+          <div class="bb-login-stage">
+            <div class="bb-login-vector" aria-hidden="true">
+              <svg viewBox="0 0 400 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="bbSetupCardGrad" x1="0" y1="0" x2="400" y2="260" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#1C1C20"/>
+                    <stop offset="100%" stop-color="#0D0D0F"/>
+                  </linearGradient>
+                  <radialGradient id="bbSetupGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#F8CB46" stop-opacity="0.24"/>
+                    <stop offset="100%" stop-color="#F8CB46" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <circle cx="200" cy="120" r="110" fill="url(#bbSetupGlow)"/>
+                <rect x="20" y="20" width="360" height="220" rx="18" fill="url(#bbSetupCardGrad)" stroke="#27272A" stroke-width="1.5"/>
+                <circle cx="42" cy="40" r="4" fill="#3F3F46"/>
+                <circle cx="56" cy="40" r="4" fill="#3F3F46"/>
+                <circle cx="70" cy="40" r="4" fill="#F8CB46"/>
+
+                <!-- Report dispatch icon -->
+                <circle cx="200" cy="112" r="52" stroke="#F8CB46" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="6 6"/>
+                <circle cx="200" cy="112" r="38" fill="#F8CB46"/>
+                <rect x="184" y="96" width="32" height="32" rx="6" stroke="#000000" stroke-width="2.5" fill="none"/>
+                <path d="M192 106h16M192 113h16M192 120h10" stroke="#000000" stroke-width="2.5" stroke-linecap="round"/>
+
+                <!-- Channel badges -->
+                <rect x="44" y="182" width="146" height="40" rx="10" fill="#09090B" stroke="#27272A" stroke-width="1"/>
+                <circle cx="62" cy="202" r="5" fill="#F8CB46"/>
+                <rect x="76" y="196" width="84" height="12" rx="4" fill="#E4E4E7"/>
+
+                <rect x="210" y="182" width="146" height="40" rx="10" fill="#09090B" stroke="#27272A" stroke-width="1"/>
+                <circle cx="228" cy="202" r="5" fill="#22C55E"/>
+                <rect x="242" y="196" width="84" height="12" rx="4" fill="#E4E4E7"/>
+              </svg>
+            </div>
+
+            <div class="bb-login-preview-pill">
+              <span class="bb-preview-speaking">
+                <span class="bb-preview-quote">Daily Excel Report · 9:00 PM</span>
+              </span>
+              <span class="bb-preview-arrow">→</span>
+              <span class="bb-preview-badge">Owner</span>
             </div>
           </div>
-          <div class="bb-form-group">
-            <label class="bb-label" id="bb-contact-label" for="bb-contact-input">Owner Email</label>
-            <input
-              id="bb-contact-input"
-              class="bb-input"
-              type="email"
-              placeholder="owner@example.com"
-              required
-            />
+
+          <div class="bb-login-hero-bottom">
+            <div class="bb-login-hero-copy">
+              <h2>Send daily reports automatically.</h2>
+              <p>Choose where your end-of-day Excel sales summary should be delivered.</p>
+            </div>
+
+            <div class="bb-login-steps" aria-label="Onboarding steps">
+              <div class="bb-login-step">
+                <span class="bb-step-num">01</span>
+                <span class="bb-step-label">Sign In</span>
+              </div>
+              <div class="bb-login-step active">
+                <span class="bb-step-num">02</span>
+                <span class="bb-step-label">Setup</span>
+              </div>
+              <div class="bb-login-step">
+                <span class="bb-step-num">03</span>
+                <span class="bb-step-label">Speak &amp; Log</span>
+              </div>
+            </div>
           </div>
-          <div class="bb-form-group">
-            <label class="bb-label" for="bb-report-time">Daily Report Time</label>
-            <input
-              id="bb-report-time"
-              class="bb-input"
-              type="time"
-              value="21:00"
-              required
-            />
+        </div>
+
+        <div class="bb-login-panel">
+          <div class="bb-login-panel-bg" aria-hidden="true">
+            <svg viewBox="0 0 420 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="320" cy="90" r="95" stroke="#F8CB46" stroke-opacity="0.07" stroke-width="1.5"/>
+              <circle cx="320" cy="90" r="145" stroke="#F8CB46" stroke-opacity="0.045" stroke-width="1" stroke-dasharray="6 8"/>
+              <path d="M292 78a6 6 0 0 0-6 6v10a6 6 0 0 0 12 0V84a6 6 0 0 0-6-6Zm10 16a10 10 0 0 1-20 0h-3a13 13 0 0 0 11.5 12.8V112h3v-5.2A13 13 0 0 0 305 94h-3Z" fill="#F8CB46" fill-opacity="0.1"/>
+              <rect x="34" y="340" width="4" height="20" rx="2" fill="#F8CB46" fill-opacity="0.18"/>
+              <rect x="44" y="330" width="4" height="40" rx="2" fill="#FFFFFF" fill-opacity="0.1"/>
+              <rect x="54" y="336" width="4" height="28" rx="2" fill="#F8CB46" fill-opacity="0.18"/>
+              <rect x="64" y="343" width="4" height="14" rx="2" fill="#71717A" fill-opacity="0.2"/>
+            </svg>
           </div>
-          <div id="bb-setup-error" class="bb-error-text" role="alert"></div>
-          <button type="submit" class="bb-btn bb-btn-success bb-btn-full">Save Setup</button>
-        </form>
+          <div class="bb-login-form-wrap">
+            <div class="bb-login-mobile-brand">
+              <span class="bb-login-brand-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+              </span>
+              <span class="bb-login-brand-text">Speak<span>Data</span></span>
+            </div>
+            <h1 class="bb-login-heading">Owner Report Setup</h1>
+            <p class="bb-login-sub">Choose where to send your daily sales report.</p>
+            <form id="bb-setup-form" novalidate>
+              <div class="bb-form-group">
+                <span class="bb-label">Send Report By</span>
+                <div class="bb-radio-group">
+                  <label class="bb-radio-card selected" id="bb-channel-email-label">
+                    <input type="radio" name="bb-report-channel" value="email" checked />
+                    <span>Email</span>
+                  </label>
+                  <label class="bb-radio-card" id="bb-channel-whatsapp-label">
+                    <input type="radio" name="bb-report-channel" value="whatsapp" />
+                    <span>WhatsApp</span>
+                  </label>
+                </div>
+              </div>
+              <div class="bb-form-group">
+                <label class="bb-label" id="bb-contact-label" for="bb-contact-input">Owner Email</label>
+                <input
+                  id="bb-contact-input"
+                  class="bb-input"
+                  type="email"
+                  placeholder="owner@example.com"
+                  required
+                />
+              </div>
+              <div class="bb-form-group">
+                <label class="bb-label" for="bb-report-time">Daily Report Time</label>
+                <input
+                  id="bb-report-time"
+                  class="bb-input"
+                  type="time"
+                  value="21:00"
+                  required
+                />
+              </div>
+              <div id="bb-setup-error" class="bb-error-text" role="alert"></div>
+              <button type="submit" class="bb-btn bb-btn-primary bb-btn-full bb-login-submit">Save Setup</button>
+            </form>
+          </div>
+        </div>
       </div>
     `;
 

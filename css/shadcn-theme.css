@@ -670,6 +670,28 @@ html.dark-theme #mic-btn {
   background: #3f3f46 !important;
 }
 
+.mic-type-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.mic-type-input {
+  flex: 1;
+  min-height: 46px !important;
+  font-size: 15px !important;
+  padding: 10px 14px !important;
+}
+
+.mic-type-btn {
+  min-height: 46px !important;
+  min-width: 72px !important;
+  padding: 10px 16px !important;
+  font-size: 15px !important;
+  flex-shrink: 0;
+}
+
 .mic-summary {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -697,7 +719,7 @@ html.dark-theme #mic-btn {
 }
 
 #grand-total.mic-summary-num {
-  color: #22c55e;
+  color: var(--foreground);
 }
 
 .mic-summary-label {
@@ -708,7 +730,8 @@ html.dark-theme #mic-btn {
 /* ==========================================================================
    Split-Screen Full-Height Login Page (shadcn login-02 / login-04 style)
    ========================================================================== */
-#login-screen {
+#login-screen,
+#setup-screen {
   min-height: 100vh;
   padding: 0 !important;
   margin: 0 !important;
@@ -1155,27 +1178,27 @@ html.dark-theme .dash-card-icon {
 }
 
 .dash-icon-success {
-  color: #16a34a;
-  border-color: rgba(22, 163, 74, 0.3);
-  background: rgba(22, 163, 74, 0.12);
+  color: var(--foreground);
+  border-color: var(--border);
+  background: var(--muted);
 }
 
 html.dark-theme .dash-icon-success {
-  color: #22c55e;
-  border-color: rgba(34, 197, 94, 0.25);
-  background: rgba(34, 197, 94, 0.1);
+  color: #e4e4e7;
+  border-color: #27272a;
+  background: #1c1c20;
 }
 
 .dash-icon-warning {
-  color: #52525b;
-  border-color: rgba(180, 83, 9, 0.3);
-  background: rgba(113, 113, 122, );
+  color: var(--foreground);
+  border-color: var(--border);
+  background: var(--muted);
 }
 
 html.dark-theme .dash-icon-warning {
-  color: #F8CB46;
-  border-color: rgba(248, 203, 70, 0.25);
-  background: rgba(248, 203, 70, 0.1);
+  color: #e4e4e7;
+  border-color: #27272a;
+  background: #1c1c20;
 }
 
 .dash-card-value {
@@ -1194,15 +1217,23 @@ html.dark-theme .dash-card-value {
 }
 
 html.dark-theme .dash-card-success .dash-card-value {
-  color: #22c55e !important;
+  color: #fafafa !important;
 }
 
 .dash-card-warning .dash-card-value {
-  color: #52525b !important;
+  color: #18181b !important;
 }
 
 html.dark-theme .dash-card-warning .dash-card-value {
-  color: #F8CB46 !important;
+  color: #fafafa !important;
+}
+
+.dash-row-status.paid {
+  color: var(--foreground) !important;
+}
+
+.dash-row-status.pending {
+  color: var(--muted-foreground) !important;
 }
 
 .dash-card-sub {
@@ -1243,9 +1274,10 @@ html.dark-theme .dash-mark-done-btn:hover {
 }
 
 /* ==========================================================================
-   Force Login Page Always Dark (Regardless of Light/Dark Theme)
+   Force Login & Setup Pages Always Dark (Regardless of Light/Dark Theme)
    ========================================================================== */
 #login-screen,
+#setup-screen,
 .bb-login-split,
 .bb-login-panel {
   background-color: #000000 !important;
@@ -1284,6 +1316,29 @@ html.dark-theme .dash-mark-done-btn:hover {
   background: #141416 !important;
 }
 
+.bb-login-form-wrap input[type="time"] {
+  color-scheme: dark;
+}
+
+.bb-login-form-wrap .bb-radio-card {
+  background: #0d0d0f !important;
+  color: #a1a1aa !important;
+  border: 1px solid #27272a !important;
+  min-height: 52px;
+  font-size: 16px;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.bb-login-form-wrap .bb-radio-card input[type="radio"] {
+  accent-color: #F8CB46;
+}
+
+.bb-login-form-wrap .bb-radio-card.selected {
+  background: #1c1c20 !important;
+  border-color: #F8CB46 !important;
+  color: #F8CB46 !important;
+}
+
 /* Light Theme Grayish Polish for Main App Boxes & Borders */
 html:not(.dark-theme) #sidebar .nav-btn {
   color: #52525b;
@@ -1311,6 +1366,44 @@ html:not(.dark-theme) .bb-filter-search {
   background: #ececef;
   border-color: #a1a1aa;
   color: #18181b;
+}
+
+/* Edit Tab Table (Dark Theme): Show more lines with visible row & column dividers */
+html.dark-theme .bb-table-wrap {
+  max-height: 75vh;
+  border: 1.5px solid #3f3f46;
+  background: #0d0d0f;
+}
+
+html.dark-theme .bb-table th,
+html.dark-theme .bb-table td {
+  border-right: 1px solid #2e2e36;
+  border-bottom: 1px solid #2e2e36;
+}
+
+html.dark-theme .bb-table th:last-child,
+html.dark-theme .bb-table td:last-child {
+  border-right: none;
+}
+
+html.dark-theme .bb-table thead th {
+  background: #18181b;
+  color: #fafafa;
+  padding: 10px 12px;
+  border-bottom: 1.5px solid #3f3f46;
+}
+
+html.dark-theme .bb-table tbody td {
+  padding: 8px 10px;
+}
+
+html.dark-theme .bb-table tbody tr:nth-child(even) td {
+  background: #141418;
+}
+
+html.dark-theme .bb-table tfoot td {
+  background: #18181b;
+  border-top: 1.5px solid #3f3f46;
 }
 
 /* Edit Tab Table: More visible grey rows & column dividers */

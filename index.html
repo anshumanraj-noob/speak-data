@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark-theme">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -78,6 +78,19 @@
           </div>
 
           <canvas id="waveform-canvas" width="320" height="72" aria-label="Live audio waveform"></canvas>
+        </div>
+
+        <div class="mic-type-bar">
+          <input
+            type="text"
+            id="demo-transcript-input"
+            class="bb-input mic-type-input"
+            placeholder="Or type a sale (e.g. 2 Inverter Stand Ashok 2400)..."
+            aria-label="Type sale details"
+          />
+          <button type="button" id="demo-transcript-btn" class="bb-btn bb-btn-primary mic-type-btn" aria-label="Submit typed sale">
+            Add
+          </button>
         </div>
 
         <div id="transcript" class="transcript-box hidden" aria-live="polite"></div>
@@ -180,7 +193,7 @@
                 <span class="settings-desc">Switch to dark mode</span>
               </div>
               <label class="toggle-switch" aria-label="Toggle dark theme">
-                <input type="checkbox" id="dark-theme-toggle" />
+                <input type="checkbox" id="dark-theme-toggle" checked />
                 <span class="toggle-slider"></span>
               </label>
             </div>
@@ -250,7 +263,7 @@
             <h3 class="settings-section-title">Voice AI (Whisper)</h3>
             <div class="settings-row settings-row-col">
               <label class="settings-label" for="settings-voice-provider">Speech Engine</label>
-              <span class="settings-desc">Use Whisper AI if browser mic shows network errors (supports Hindi, English, Bengali)</span>
+              <span class="settings-desc">Use Whisper AI if browser mic shows network errors (supports Hinglish, Hindi, English, Bengali)</span>
               <select id="settings-voice-provider" class="bb-input">
                 <option value="auto">Auto (Whisper if key set, else Browser)</option>
                 <option value="groq">Whisper AI — Groq (Free &amp; Fast)</option>
@@ -259,10 +272,37 @@
               </select>
             </div>
             <div class="settings-row settings-row-col" style="margin-top:14px;">
+              <label class="settings-label" for="settings-voice-language">Voice Language</label>
+              <span class="settings-desc">Hinglish (Roman script) is set by default. Choose Auto-detect or a specific language.</span>
+              <select id="settings-voice-language" class="bb-input">
+                <option value="hinglish">Hinglish (Roman Hindi + English) — Default</option>
+                <option value="auto">Auto-detect (Multi-language)</option>
+                <option value="hi">Hindi (हिंदी — Devanagari)</option>
+                <option value="en">English</option>
+                <option value="bn">Bengali (বাংলা)</option>
+              </select>
+            </div>
+            <div class="settings-row settings-row-col" style="margin-top:14px;">
               <label class="settings-label" for="settings-whisper-key">Whisper API Key (Groq / OpenAI)</label>
               <span class="settings-desc">Free key from console.groq.com (starts with gsk_...) or OpenAI (sk-...)</span>
               <input type="password" id="settings-whisper-key" class="bb-input" placeholder="gsk_... or sk-..." autocomplete="off" />
             </div>
+            <details class="settings-advanced" style="margin-top:14px;">
+              <summary class="settings-advanced-summary">⚙️ Advanced Voice AI Options (Model &amp; Prompt)</summary>
+              <div class="settings-row settings-row-col" style="margin-top:10px;">
+                <label class="settings-label" for="settings-whisper-model">Groq Whisper Model</label>
+                <span class="settings-desc">Turbo is fastest; Large v3 gives highest accuracy for mixed accents</span>
+                <select id="settings-whisper-model" class="bb-input">
+                  <option value="whisper-large-v3-turbo">whisper-large-v3-turbo (Fast — Default)</option>
+                  <option value="whisper-large-v3">whisper-large-v3 (High Accuracy)</option>
+                </select>
+              </div>
+              <div class="settings-row settings-row-col" style="margin-top:12px;">
+                <label class="settings-label" for="settings-voice-prompt">Custom Voice Hint / Prompt (Optional)</label>
+                <span class="settings-desc">Add custom words, shop names, or Hinglish phrases to guide Whisper</span>
+                <input type="text" id="settings-voice-prompt" class="bb-input" placeholder="e.g. Udhar likho, Bill banao, Sharma Traders" autocomplete="off" />
+              </div>
+            </details>
           </div>
 
           <!-- Report Defaults -->
@@ -318,17 +358,17 @@
           <button type="button" id="report-whatsapp-btn" class="report-share-btn report-share-wa">
             <span class="report-share-icon"><svg class="ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg></span>
             <span class="report-share-label">WhatsApp</span>
-            <span class="report-share-sub">Excel file</span>
+            <span class="report-share-sub">Text table</span>
           </button>
           <button type="button" id="report-email-btn" class="report-share-btn report-share-email">
             <span class="report-share-icon"><svg class="ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span>
             <span class="report-share-label">Email</span>
-            <span class="report-share-sub">Excel file</span>
+            <span class="report-share-sub">Text table</span>
           </button>
           <button type="button" id="report-save-btn" class="report-share-btn report-share-save">
             <span class="report-share-icon"><svg class="ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
-            <span class="report-share-label">Save</span>
-            <span class="report-share-sub">Download Excel</span>
+            <span class="report-share-label">Save Excel File</span>
+            <span class="report-share-sub">Download .xlsx</span>
           </button>
         </div>
         <button type="button" id="report-modal-close" class="bb-btn bb-btn-secondary" style="margin-top:14px;width:100%;">

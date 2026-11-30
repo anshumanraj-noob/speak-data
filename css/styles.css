@@ -1390,6 +1390,7 @@ table td .btn-danger,
   cursor: pointer;
   transition: transform 0.12s, opacity 0.12s;
   font-family: inherit;
+  text-align: center;
 }
 
 .report-share-btn:active {

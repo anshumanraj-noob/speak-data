@@ -23,7 +23,11 @@ class SpeakDataSpeech {
     this._onStatus = null;
 
     this.voiceProvider = 'auto';
+    this.voiceLanguage = 'hinglish';
+    this.whisperModel = 'whisper-large-v3-turbo';
+    this.voicePrompt = '';
     this.whisperApiKey = '';
+    this.languages = this._getBrowserLanguages(this.voiceLanguage);
     this.muted = true;
     this.defaultProducts = ['Inverter Stand', 'Fridge Stand'];
     this.defaultCustomers = ['Nirmal Furniture', 'Ashok Furniture', 'Rahim Stores', 'Gupta Electronics'];
@@ -40,12 +44,34 @@ class SpeakDataSpeech {
     this._lastWaveformTime = 0;
   }
 
-  configure({ voiceProvider, whisperApiKey, defaultProducts, defaultCustomers, muteVoice } = {}) {
+  configure({ voiceProvider, voiceLanguage, whisperModel, voicePrompt, whisperApiKey, defaultProducts, defaultCustomers, muteVoice } = {}) {
     if (voiceProvider) this.voiceProvider = voiceProvider;
+    if (voiceLanguage) {
+      this.voiceLanguage = voiceLanguage;
+      this.languages = this._getBrowserLanguages(voiceLanguage);
+    }
+    if (whisperModel) this.whisperModel = whisperModel;
+    if (typeof voicePrompt === 'string') this.voicePrompt = voicePrompt.trim();
     if (typeof whisperApiKey === 'string') this.whisperApiKey = whisperApiKey.trim();
     if (Array.isArray(defaultProducts)) this.defaultProducts = defaultProducts;
     if (Array.isArray(defaultCustomers)) this.defaultCustomers = defaultCustomers;
     if (typeof muteVoice === 'boolean') this.muted = muteVoice;
+  }
+
+  _getBrowserLanguages(lang) {
+    switch (lang) {
+      case 'hinglish':
+        return ['en-IN', 'hi-IN', 'bn-IN'];
+      case 'hi':
+        return ['hi-IN', 'en-IN'];
+      case 'en':
+        return ['en-IN', 'en-US'];
+      case 'bn':
+        return ['bn-IN', 'en-IN'];
+      case 'auto':
+      default:
+        return ['hi-IN', 'bn-IN', 'en-IN'];
+    }
   }
 
   isWhisperActive() {
@@ -60,9 +86,13 @@ class SpeakDataSpeech {
       this.voiceProvider === 'groq' ||
       (this.voiceProvider === 'auto' && key.startsWith('gsk_'));
     if (useGroq) {
+      const groqModel =
+        this.whisperModel === 'whisper-large-v3'
+          ? 'whisper-large-v3'
+          : 'whisper-large-v3-turbo';
       return {
         url: 'https://api.groq.com/openai/v1/audio/transcriptions',
-        model: 'whisper-large-v3-turbo',
+        model: groqModel,
         label: 'Groq Whisper'
       };
     }
@@ -202,21 +232,67 @@ class SpeakDataSpeech {
     }
   }
 
-  async _transcribeWithWhisper(blob) {
-    const { url, model, label } = this._getWhisperEndpoint();
-    const formData = new FormData();
-    formData.append('file', blob, 'speech.webm');
-    formData.append('model', model);
+  _buildWhisperParams() {
     const productHint = Array.isArray(this.defaultProducts) && this.defaultProducts.length > 0
       ? `Products: ${this.defaultProducts.join(', ')}. `
       : '';
     const customerHint = Array.isArray(this.defaultCustomers) && this.defaultCustomers.length > 0
       ? `Customers: ${this.defaultCustomers.join(', ')}. `
       : '';
-    formData.append(
-      'prompt',
-      `${productHint}${customerHint}Inverter stand bika, Fridge stand bika, Ashok Furniture ko, 1000 rupaye ke hisaab se, payment ho chuka hai.`
-    );
+    const customHint = (this.voicePrompt || '').trim();
+    const lang = this.voiceLanguage || 'hinglish';
+
+    if (lang === 'hinglish') {
+      const example = customHint || 'Inverter stand bika, Fridge stand bika, Ashok Furniture ko, 1000 rupaye ke hisaab se, payment ho chuka hai.';
+      return {
+        language: 'en',
+        prompt: `${productHint}${customerHint}Transcribe strictly in Hinglish using Roman/English letters only, never Devanagari. ${example}`
+      };
+    }
+
+    if (lang === 'hi') {
+      const example = customHint || 'इन्वर्टर स्टैंड बिका, फ्रिज स्टैंड बिका, अशोक फर्नीचर को, 1000 रुपये के हिसाब से, पेमेंट हो चुका है।';
+      return {
+        language: 'hi',
+        prompt: `${productHint}${customerHint}${example}`
+      };
+    }
+
+    if (lang === 'en') {
+      const example = customHint || 'Sold Inverter stand, Fridge stand to Ashok Furniture at 1000 rupees, payment received.';
+      return {
+        language: 'en',
+        prompt: `${productHint}${customerHint}${example}`
+      };
+    }
+
+    if (lang === 'bn') {
+      return {
+        language: 'bn',
+        prompt: `${productHint}${customerHint}${customHint}`.trim()
+      };
+    }
+
+    // 'auto' — let Whisper auto-detect the spoken language
+    const example = customHint || 'Inverter stand bika, Fridge stand bika, Ashok Furniture ko, 1000 rupaye ke hisaab se, payment ho chuka hai.';
+    return {
+      language: null,
+      prompt: `${productHint}${customerHint}${example}`
+    };
+  }
+
+  async _transcribeWithWhisper(blob) {
+    const { url, model, label } = this._getWhisperEndpoint();
+    const { language, prompt } = this._buildWhisperParams();
+    const formData = new FormData();
+    formData.append('file', blob, 'speech.webm');
+    formData.append('model', model);
+    if (language) {
+      formData.append('language', language);
+    }
+    if (prompt) {
+      formData.append('prompt', prompt);
+    }
 
     try {
       const response = await fetch(url, {

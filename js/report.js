@@ -175,14 +175,15 @@ class SpeakDataReport {
 
   _buildTabularTable(sales) {
     const list = Array.isArray(sales) ? sales : [];
+    const fmtNum = (n) => Number(n || 0).toLocaleString('en-IN');
     const rawRows = list.map((s, idx) => ({
       no: String(s.serialNo ?? idx + 1),
-      item: String(s.item || '-'),
+      item: String(s.item || '-').trim() || '-',
       qty: String(s.quantity ?? 0),
-      rate: 'Rs.' + Number(s.pricePerUnit || 0).toLocaleString('en-IN'),
-      total: 'Rs.' + Number(s.total || 0).toLocaleString('en-IN'),
-      cust: String(s.customer || 'Walk-in'),
-      st: s.paymentStatus === 'pending' ? 'Pending' : 'Done'
+      rate: fmtNum(s.pricePerUnit),
+      total: fmtNum(s.total),
+      cust: String(s.customer || 'Walk-in').trim() || 'Walk-in',
+      st: s.paymentStatus === 'pending' ? 'Pend' : 'Paid'
     }));
 
     const colW = (key, label, minW, maxW) => {
@@ -190,21 +191,26 @@ class SpeakDataReport {
       return Math.min(maxW, Math.max(minW, longest));
     };
 
-    const wNo = colW('no', '#', 2, 4);
-    const wItem = colW('item', 'Item', 6, 18);
-    const wQty = colW('qty', 'Qty', 3, 5);
-    const wRate = colW('rate', 'Rate', 6, 10);
-    const wTotal = colW('total', 'Total', 7, 11);
-    const wCust = colW('cust', 'Customer', 8, 18);
-    const wSt = 7;
+    const wNo = colW('no', '#', 1, 3);
+    const wItem = colW('item', 'Item', 4, 12);
+    const wQty = colW('qty', 'Qty', 3, 4);
+    const wRate = colW('rate', 'Rate', 4, 7);
+    const wTotal = colW('total', 'Total', 5, 8);
+    const wCust = colW('cust', 'Cust', 4, 10);
+    const wSt = 4;
 
-    const pad = (str, len) => {
+    const padL = (str, len) => {
       const s = String(str ?? '');
-      return s.length > len ? s.slice(0, len - 1) + '.' : s + ' '.repeat(len - s.length);
+      return s.length > len ? s.slice(0, Math.max(1, len - 1)) + '.' : s + ' '.repeat(len - s.length);
+    };
+
+    const padR = (str, len) => {
+      const s = String(str ?? '');
+      return s.length > len ? s.slice(0, Math.max(1, len - 1)) + '.' : ' '.repeat(len - s.length) + s;
     };
 
     const line = (r) =>
-      `${pad(r.no, wNo)} | ${pad(r.item, wItem)} | ${pad(r.qty, wQty)} | ${pad(r.rate, wRate)} | ${pad(r.total, wTotal)} | ${pad(r.cust, wCust)} | ${pad(r.st, wSt)}`;
+      `${padL(r.no, wNo)}|${padL(r.item, wItem)}|${padR(r.qty, wQty)}|${padR(r.rate, wRate)}|${padR(r.total, wTotal)}|${padL(r.cust, wCust)}|${padL(r.st, wSt)}`;
 
     const header = line({
       no: '#',
@@ -212,18 +218,18 @@ class SpeakDataReport {
       qty: 'Qty',
       rate: 'Rate',
       total: 'Total',
-      cust: 'Customer',
-      st: 'Status'
+      cust: 'Cust',
+      st: 'St'
     });
     const sep = '-'.repeat(header.length);
     const rows = rawRows.map(line);
     const summary = this.formatSummary(list);
     const footer = line({
       no: '',
-      item: 'GRAND TOTAL',
+      item: 'TOTAL',
       qty: '',
       rate: '',
-      total: 'Rs.' + Number(summary.grandTotal || 0).toLocaleString('en-IN'),
+      total: fmtNum(summary.grandTotal),
       cust: '',
       st: ''
     });
@@ -231,7 +237,7 @@ class SpeakDataReport {
     return ['```', header, sep, ...rows, sep, footer, '```'].join('\n');
   }
 
-  _buildWhatsAppNote(sales, soldByName, filename) {
+  _buildWhatsAppNote(sales, soldByName) {
     const list = Array.isArray(sales) ? sales : [];
     const summary = this.formatSummary(list);
     const now = new Date();
@@ -247,19 +253,16 @@ class SpeakDataReport {
       ``,
       `*Grand Total: Rs.${Number(summary.grandTotal || 0).toLocaleString('en-IN')}*`,
       `Paid: Rs.${Number(summary.totalPaid || 0).toLocaleString('en-IN')} | Pending: Rs.${Number(summary.totalPending || 0).toLocaleString('en-IN')}`,
-      `Total Entries: ${summary.saleCount}`,
-      ``,
-      `Excel file downloaded: ${filename || 'report.xlsx'} (attach from Downloads if needed)`
+      `Total Entries: ${summary.saleCount}`
     ];
     return lines.join('\n');
   }
 
-  _buildEmailBody(sales, soldByName, filename) {
+  _buildEmailBody(sales, soldByName, attachmentFilename = '') {
     const list = Array.isArray(sales) ? sales : [];
     const summary = this.formatSummary(list);
     const now = new Date();
     const dateStr = now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    const fname = filename || this._getReportFilename(soldByName);
 
     const lines = [
       `Speak Data — Daily Sales Report`,
@@ -276,10 +279,11 @@ class SpeakDataReport {
       `By Customer:`,
       ...Object.entries(summary.byCustomer).map(([c, s]) =>
         `  - ${c}: Rs.${Number(s.totalAmount || 0).toLocaleString('en-IN')} (Paid: Rs.${Number(s.paid || 0).toLocaleString('en-IN')}, Pending: Rs.${Number(s.pending || 0).toLocaleString('en-IN')})`
-      ),
-      ``,
-      `Note: Excel file (${fname}) has been downloaded to your device — please attach it to this email.`
+      )
     ];
+    if (attachmentFilename) {
+      lines.push('', `Attached Excel: ${attachmentFilename}`);
+    }
     return lines.join('\n');
   }
 
@@ -333,30 +337,12 @@ class SpeakDataReport {
 
   /**
    * sendViaWhatsApp:
-   * 1) Tries Web Share API with the real .xlsx file (works on Android/iOS & supported browsers).
-   * 2) Fallback: Downloads .xlsx + opens WhatsApp with a clean tabular report.
+   * Sends the sales report as a clean monospace text table via WhatsApp.
+   * Uses the default WhatsApp number if configured, otherwise opens WhatsApp to pick a contact.
+   * Does NOT download or save any Excel file.
    */
-  async sendViaWhatsApp(blob, phone, sales, soldByName) {
-    const filename = this._getReportFilename(soldByName);
-    const file = this._createExcelFile(blob, filename);
-
-    if (this._canNativeShareFile(file)) {
-      try {
-        await navigator.share({
-          title: `Speak Data Report - ${soldByName || 'Salesperson'}`,
-          text: `Daily Sales Report (${soldByName || 'Salesperson'})`,
-          files: [file]
-        });
-        return { method: 'native-share', filename };
-      } catch (err) {
-        if (err && err.name === 'AbortError') {
-          return { method: 'cancelled', filename };
-        }
-      }
-    }
-
-    this.downloadExcel(blob, soldByName);
-    const note = this._buildWhatsAppNote(sales, soldByName, filename);
+  async sendViaWhatsApp(_blob, phone, sales, soldByName) {
+    const note = this._buildWhatsAppNote(sales, soldByName);
     const digits = String(phone || '').replace(/\D/g, '');
     const waPhone = digits.length === 10 ? `91${digits}` : digits;
     if (typeof window !== 'undefined') {
@@ -365,24 +351,23 @@ class SpeakDataReport {
         : `https://wa.me/?text=${encodeURIComponent(note)}`;
       window.open(url, '_blank');
     }
-    return { method: 'wa-link', filename };
+    return { method: 'wa-link', phone: waPhone };
   }
 
   /**
    * sendViaEmail:
    * 1) If gmailScriptUrl is set + email is provided, sends the real .xlsx attachment via Google Apps Script.
-   * 2) Else tries Web Share API with the real .xlsx file (mobile Gmail).
-   * 3) Fallback: Downloads .xlsx + opens mailto with tabular summary.
+   * 2) Otherwise opens the email client (mailto:) with the formatted text table (no Excel download).
    */
   async sendViaEmail(blob, email, sales, soldByName, gmailScriptUrl = '') {
     const filename = this._getReportFilename(soldByName);
     const now = new Date();
     const dateStr = now.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
     const subjectText = `Sales Report - ${soldByName || 'Salesperson'} - ${dateStr}`;
-    const bodyText = this._buildEmailBody(sales, soldByName, filename);
 
-    if (gmailScriptUrl && email && typeof fetch === 'function') {
+    if (gmailScriptUrl && email && blob && typeof fetch === 'function') {
       try {
+        const bodyWithAttachment = this._buildEmailBody(sales, soldByName, filename);
         const base64 = await this._blobToBase64(blob);
         await fetch(gmailScriptUrl, {
           method: 'POST',
@@ -391,41 +376,37 @@ class SpeakDataReport {
           body: JSON.stringify({
             to: email,
             subject: subjectText,
-            body: bodyText,
+            body: bodyWithAttachment,
             filename,
             xlsxBase64: base64
           })
         });
         return { method: 'apps-script', filename };
       } catch (_err) {
-        // Fall through to native share / mailto
+        // Fall through to mailto
       }
     }
 
-    const file = this._createExcelFile(blob, filename);
-    if (this._canNativeShareFile(file)) {
-      try {
-        await navigator.share({
-          title: subjectText,
-          text: bodyText,
-          files: [file]
-        });
-        return { method: 'native-share', filename };
-      } catch (err) {
-        if (err && err.name === 'AbortError') {
-          return { method: 'cancelled', filename };
-        }
-      }
-    }
-
-    this.downloadExcel(blob, soldByName);
+    const bodyText = this._buildEmailBody(sales, soldByName);
     const subject = encodeURIComponent(subjectText);
     const body = encodeURIComponent(bodyText);
-    if (typeof window !== 'undefined') {
-      const target = email ? encodeURIComponent(email) : '';
-      window.open(`mailto:${target}?subject=${subject}&body=${body}`, '_blank');
+    const target = email ? encodeURIComponent(email) : '';
+
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(bodyText).catch(() => {});
     }
-    return { method: 'mailto', filename };
+
+    const isMobile = typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+    if (typeof window !== 'undefined') {
+      if (isMobile) {
+        window.location.href = `mailto:${target}?subject=${subject}&body=${body}`;
+        return { method: 'mailto', email: email || '' };
+      }
+      const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${target}&su=${subject}&body=${body}`;
+      window.open(gmailUrl, '_blank');
+      return { method: 'gmail-web', email: email || '' };
+    }
+    return { method: 'mailto', email: email || '' };
   }
 
   // Legacy sendReport kept for compatibility

@@ -297,13 +297,16 @@ class SpeakDataStorage {
   async getSettings() {
     const record = await this._withStore('config', 'readonly', (store) => store.get('appSettings'));
     const defaults = {
-      darkTheme: false,
+      darkTheme: true,
       textScale: 1,
       muteVoice: true,
       defaultWhatsApp: '',
       defaultEmail: '',
       gmailScriptUrl: '',
       voiceProvider: 'auto',
+      voiceLanguage: 'hinglish',
+      whisperModel: 'whisper-large-v3-turbo',
+      voicePrompt: '',
       whisperApiKey: '',
       defaultProducts: ['Inverter Stand', 'Fridge Stand'],
       defaultCustomers: ['Nirmal Furniture', 'Ashok Furniture', 'Rahim Stores', 'Gupta Electronics']

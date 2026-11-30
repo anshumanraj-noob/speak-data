@@ -53,12 +53,16 @@ class SpeakDataApp {
     this.ownerConfig = savedOwner;
     window.SpeakData.ownerConfig = savedOwner;
 
+    const forceSetup =
+      typeof window !== 'undefined' &&
+      (new URLSearchParams(window.location.search).get('setup') === '1' || window.location.hash === '#setup');
+
     if (!savedUser) {
       this._startLoginFlow();
     } else {
       this.currentUser = savedUser;
       window.SpeakData.currentUser = savedUser;
-      if (!this.ownerConfig) {
+      if (!this.ownerConfig || forceSetup) {
         this._startSetupFlow();
       } else {
         await this._enterMainApp();
@@ -127,7 +131,11 @@ class SpeakDataApp {
       this.ownerConfig = owner;
       window.SpeakData.ownerConfig = owner;
 
-      if (!owner) {
+      const forceSetup =
+        typeof window !== 'undefined' &&
+        (new URLSearchParams(window.location.search).get('setup') === '1' || window.location.hash === '#setup');
+
+      if (!owner || forceSetup) {
         this._startSetupFlow();
       } else {
         await this._enterMainApp();
@@ -313,6 +321,27 @@ class SpeakDataApp {
     // Settings: save
     if (settingsSaveBtn) {
       settingsSaveBtn.addEventListener('click', () => this._saveSettings());
+    }
+
+    const voiceProviderSelect = document.getElementById('settings-voice-provider');
+    const voiceLangSelect = document.getElementById('settings-voice-language');
+    const whisperModelSelect = document.getElementById('settings-whisper-model');
+    const voicePromptInput = document.getElementById('settings-voice-prompt');
+    const whisperKeyInput = document.getElementById('settings-whisper-key');
+    if (voiceProviderSelect) {
+      voiceProviderSelect.addEventListener('change', () => this._saveSettings());
+    }
+    if (voiceLangSelect) {
+      voiceLangSelect.addEventListener('change', () => this._saveSettings());
+    }
+    if (whisperModelSelect) {
+      whisperModelSelect.addEventListener('change', () => this._saveSettings());
+    }
+    if (voicePromptInput) {
+      voicePromptInput.addEventListener('change', () => this._saveSettings());
+    }
+    if (whisperKeyInput) {
+      whisperKeyInput.addEventListener('change', () => this._saveSettings());
     }
 
     const copyScriptBtn = document.getElementById('copy-apps-script-btn');
@@ -879,32 +908,39 @@ class SpeakDataApp {
 
   async _shareReportViaWhatsApp() {
     this._hideReportModal();
-    const { blob, sales } = await this._getReportBlob();
+    const sales = await this.storage.getTodaySales();
     const settings = await this.storage.getSettings();
     const ownerPhone = (settings && settings.defaultWhatsApp) || (this.ownerConfig && this.ownerConfig.whatsapp) || '';
     const soldByName = (this.currentUser && this.currentUser.name) || 'Salesperson';
-    const res = await this.report.sendViaWhatsApp(blob, ownerPhone, sales, soldByName);
-    if (res && res.method === 'native-share') {
-      this.ui.showToast('Excel file shared!', 'success');
-    } else if (res && res.method === 'wa-link') {
-      this.ui.showToast(`Excel downloaded (${res.filename}) + WhatsApp opened`, 'success');
+    const res = await this.report.sendViaWhatsApp(null, ownerPhone, sales, soldByName);
+    if (res && res.method === 'wa-link') {
+      this.ui.showToast(
+        res.phone ? 'WhatsApp opened with sales table' : 'WhatsApp opened — choose contact to send',
+        'success'
+      );
     }
   }
 
   async _shareReportViaEmail() {
     this._hideReportModal();
-    const { blob, sales } = await this._getReportBlob();
     const settings = await this.storage.getSettings();
     const ownerEmail = (settings && settings.defaultEmail) || (this.ownerConfig && this.ownerConfig.email) || '';
     const gmailScriptUrl = (settings && settings.gmailScriptUrl) || '';
     const soldByName = (this.currentUser && this.currentUser.name) || 'Salesperson';
+    let blob = null;
+    let sales;
+    if (gmailScriptUrl && ownerEmail) {
+      ({ blob, sales } = await this._getReportBlob());
+    } else {
+      sales = await this.storage.getTodaySales();
+    }
     const res = await this.report.sendViaEmail(blob, ownerEmail, sales, soldByName, gmailScriptUrl);
     if (res && res.method === 'apps-script') {
       this.ui.showToast(`Excel sent to ${ownerEmail} via Gmail!`, 'success');
-    } else if (res && res.method === 'native-share') {
-      this.ui.showToast('Excel file shared!', 'success');
+    } else if (res && res.method === 'gmail-web') {
+      this.ui.showToast('Gmail opened with sales table (also copied)', 'success');
     } else if (res && res.method === 'mailto') {
-      this.ui.showToast(`Excel downloaded (${res.filename}) + Email opened`, 'success');
+      this.ui.showToast('Email app opened with sales table', 'success');
     }
   }
 
@@ -1047,9 +1083,10 @@ class SpeakDataApp {
   async _applyStoredSettings() {
     try {
       const settings = await this.storage.getSettings();
-      if (settings && settings.darkTheme) {
-        document.documentElement.classList.add('dark-theme');
-      }
+      const isDark = settings ? settings.darkTheme !== false : true;
+      document.documentElement.classList.toggle('dark-theme', isDark);
+      const darkThemeToggle = document.getElementById('dark-theme-toggle');
+      if (darkThemeToggle) darkThemeToggle.checked = isDark;
       this._applyTextScale((settings && Number(settings.textScale)) || 1);
       const topbarThemeBtn = document.getElementById('topbar-theme-btn');
       if (topbarThemeBtn) {
@@ -1069,6 +1106,9 @@ class SpeakDataApp {
         window.SpeakData.defaultCustomers = this.defaultCustomers;
         this.speech.configure({
           voiceProvider: settings.voiceProvider,
+          voiceLanguage: settings.voiceLanguage || 'hinglish',
+          whisperModel: settings.whisperModel || 'whisper-large-v3-turbo',
+          voicePrompt: settings.voicePrompt || '',
           whisperApiKey: settings.whisperApiKey,
           defaultProducts: this.defaultProducts,
           defaultCustomers: this.defaultCustomers,
@@ -1181,6 +1221,9 @@ class SpeakDataApp {
       const emailInput = document.getElementById('settings-email');
       const scriptInput = document.getElementById('settings-gmail-script');
       const providerSelect = document.getElementById('settings-voice-provider');
+      const voiceLangSelect = document.getElementById('settings-voice-language');
+      const whisperModelSelect = document.getElementById('settings-whisper-model');
+      const voicePromptInput = document.getElementById('settings-voice-prompt');
       const whisperInput = document.getElementById('settings-whisper-key');
       if (toggle) toggle.checked = !!(settings && settings.darkTheme);
       const scaleVal = (settings && Number(settings.textScale)) || 1;
@@ -1190,6 +1233,9 @@ class SpeakDataApp {
       if (emailInput) emailInput.value = (settings && settings.defaultEmail) || '';
       if (scriptInput) scriptInput.value = (settings && settings.gmailScriptUrl) || '';
       if (providerSelect) providerSelect.value = (settings && settings.voiceProvider) || 'auto';
+      if (voiceLangSelect) voiceLangSelect.value = (settings && settings.voiceLanguage) || 'hinglish';
+      if (whisperModelSelect) whisperModelSelect.value = (settings && settings.whisperModel) || 'whisper-large-v3-turbo';
+      if (voicePromptInput) voicePromptInput.value = (settings && settings.voicePrompt) || '';
       if (whisperInput) whisperInput.value = (settings && settings.whisperApiKey) || '';
       this.defaultProducts = Array.isArray(settings && settings.defaultProducts)
         ? settings.defaultProducts
@@ -1211,16 +1257,23 @@ class SpeakDataApp {
     const emailInput = document.getElementById('settings-email');
     const scriptInput = document.getElementById('settings-gmail-script');
     const providerSelect = document.getElementById('settings-voice-provider');
+    const voiceLangSelect = document.getElementById('settings-voice-language');
+    const whisperModelSelect = document.getElementById('settings-whisper-model');
+    const voicePromptInput = document.getElementById('settings-voice-prompt');
     const whisperInput = document.getElementById('settings-whisper-key');
+    const existing = await this.storage.getSettings();
     const scaleVal = textScaleEl ? Number(textScaleEl.value) || 1 : 1;
     const settings = {
-      darkTheme: toggle ? toggle.checked : false,
+      darkTheme: toggle ? toggle.checked : true,
       textScale: scaleVal,
-      muteVoice: muteToggle ? muteToggle.checked : false,
+      muteVoice: existing ? Boolean(existing.muteVoice) : true,
       defaultWhatsApp: waInput ? waInput.value.trim() : '',
       defaultEmail: emailInput ? emailInput.value.trim() : '',
       gmailScriptUrl: scriptInput ? scriptInput.value.trim() : '',
       voiceProvider: providerSelect ? providerSelect.value : 'auto',
+      voiceLanguage: voiceLangSelect ? voiceLangSelect.value : 'hinglish',
+      whisperModel: whisperModelSelect ? whisperModelSelect.value : 'whisper-large-v3-turbo',
+      voicePrompt: voicePromptInput ? voicePromptInput.value.trim() : '',
       whisperApiKey: whisperInput ? whisperInput.value.trim() : '',
       defaultProducts: this.defaultProducts,
       defaultCustomers: this.defaultCustomers
@@ -1228,6 +1281,9 @@ class SpeakDataApp {
     await this.storage.saveSettings(settings);
     this.speech.configure({
       voiceProvider: settings.voiceProvider,
+      voiceLanguage: settings.voiceLanguage,
+      whisperModel: settings.whisperModel,
+      voicePrompt: settings.voicePrompt,
       whisperApiKey: settings.whisperApiKey,
       defaultProducts: this.defaultProducts,
       defaultCustomers: this.defaultCustomers,
