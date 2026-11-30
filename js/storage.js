@@ -238,16 +238,43 @@ class SpeakDataStorage {
   async saveUser(user) {
     const record = { key: 'user', value: user || null };
     await this._withStore('config', 'readwrite', (store) => store.put(record));
+    try {
+      if (typeof localStorage !== 'undefined') {
+        if (user) {
+          localStorage.setItem('speakdata_user', JSON.stringify(user));
+        } else {
+          localStorage.removeItem('speakdata_user');
+        }
+      }
+    } catch (_e) { /* ignore */ }
     return user;
   }
 
   async getUser() {
     const record = await this._withStore('config', 'readonly', (store) => store.get('user'));
-    return record ? record.value : null;
+    if (record && record.value) return record.value;
+    try {
+      if (typeof localStorage !== 'undefined') {
+        const raw = localStorage.getItem('speakdata_user');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            await this._withStore('config', 'readwrite', (store) => store.put({ key: 'user', value: parsed }));
+            return parsed;
+          }
+        }
+      }
+    } catch (_e) { /* ignore */ }
+    return null;
   }
 
   async clearUser() {
     await this._withStore('config', 'readwrite', (store) => store.delete('user'));
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.removeItem('speakdata_user');
+      }
+    } catch (_e) { /* ignore */ }
   }
 
   async saveOwnerConfig(config) {

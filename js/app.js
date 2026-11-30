@@ -57,16 +57,15 @@ class SpeakDataApp {
       typeof window !== 'undefined' &&
       (new URLSearchParams(window.location.search).get('setup') === '1' || window.location.hash === '#setup');
 
-    if (!savedUser) {
-      this._startLoginFlow();
-    } else {
+    if (savedUser) {
       this.currentUser = savedUser;
       window.SpeakData.currentUser = savedUser;
-      if (!this.ownerConfig || forceSetup) {
-        this._startSetupFlow();
-      } else {
-        await this._enterMainApp();
-      }
+    }
+
+    if (forceSetup) {
+      this._startSetupFlow();
+    } else {
+      await this._enterMainApp();
     }
   }
 
@@ -119,13 +118,14 @@ class SpeakDataApp {
     this.ui.showToast(`Synced ${unsynced.length} saved sale(s)`, 'success');
   }
 
-  _startLoginFlow() {
+  _startLoginFlow(onCancel) {
     this.ui.showLoginScreen(async (user) => {
       const displayName = user.name || `User ${String(user.phone).slice(-4)}`;
       const saved = { ...user, name: displayName };
       await this.storage.saveUser(saved);
       this.currentUser = saved;
       window.SpeakData.currentUser = saved;
+      this.ui.showToast(`Signed in as ${displayName}`, 'success');
 
       const owner = await this.storage.getOwnerConfig();
       this.ownerConfig = owner;
@@ -135,12 +135,62 @@ class SpeakDataApp {
         typeof window !== 'undefined' &&
         (new URLSearchParams(window.location.search).get('setup') === '1' || window.location.hash === '#setup');
 
-      if (!owner || forceSetup) {
+      if (forceSetup) {
         this._startSetupFlow();
       } else {
         await this._enterMainApp();
       }
-    });
+    }, onCancel);
+  }
+
+  async _logout() {
+    this.speech.stopListening();
+    await this.storage.clearUser();
+    this.currentUser = null;
+    window.SpeakData.currentUser = null;
+    this._updateAuthUI();
+    this.ui.showToast('Logged out', 'info');
+  }
+
+  _updateAuthUI() {
+    const user = this.currentUser;
+    const loggedOutBar = document.getElementById('top-auth-logged-out');
+    const userPill = document.getElementById('topbar-user-pill');
+    const userAvatar = document.getElementById('topbar-user-avatar');
+    const userName = document.getElementById('topbar-user-name');
+    const sidebarLogout = document.getElementById('logout-btn');
+
+    const accAvatar = document.getElementById('settings-account-avatar');
+    const accName = document.getElementById('settings-account-name');
+    const accPhone = document.getElementById('settings-account-phone');
+    const settingsLoginBtn = document.getElementById('settings-login-btn');
+    const settingsLogoutBtn = document.getElementById('settings-logout-btn');
+
+    if (user) {
+      const name = user.name || 'User';
+      const initial = name.charAt(0).toUpperCase();
+      if (loggedOutBar) loggedOutBar.classList.add('hidden');
+      if (userPill) userPill.classList.remove('hidden');
+      if (userAvatar) userAvatar.textContent = initial;
+      if (userName) userName.textContent = name;
+      if (sidebarLogout) sidebarLogout.classList.remove('hidden');
+
+      if (accAvatar) accAvatar.textContent = initial;
+      if (accName) accName.textContent = name;
+      if (accPhone) accPhone.textContent = user.phone ? `${user.phone} · Remembered on this device` : 'Remembered on this device';
+      if (settingsLoginBtn) settingsLoginBtn.classList.add('hidden');
+      if (settingsLogoutBtn) settingsLogoutBtn.classList.remove('hidden');
+    } else {
+      if (loggedOutBar) loggedOutBar.classList.remove('hidden');
+      if (userPill) userPill.classList.add('hidden');
+      if (sidebarLogout) sidebarLogout.classList.add('hidden');
+
+      if (accAvatar) accAvatar.textContent = '?';
+      if (accName) accName.textContent = 'Not signed in';
+      if (accPhone) accPhone.textContent = 'Sign in once to be remembered automatically';
+      if (settingsLoginBtn) settingsLoginBtn.classList.remove('hidden');
+      if (settingsLogoutBtn) settingsLogoutBtn.classList.add('hidden');
+    }
   }
 
   _startSetupFlow() {
@@ -159,6 +209,7 @@ class SpeakDataApp {
       greeting.textContent = "Tap the mic to speak. You're here to ready.";
     }
 
+    this._updateAuthUI();
     this.ui.showScreen('mic-view');
     await this._refreshSales();
     this._startReportScheduler();
@@ -254,13 +305,34 @@ class SpeakDataApp {
     });
 
     if (logoutBtn) {
-      logoutBtn.addEventListener('click', async () => {
-        this.speech.stopListening();
-        await this.storage.clearUser();
-        this.currentUser = null;
-        window.SpeakData.currentUser = null;
-        this._startLoginFlow();
+      logoutBtn.addEventListener('click', () => this._logout());
+    }
+
+    const topSignInBtn = document.getElementById('topbar-signin-btn');
+    const topLogInBtn = document.getElementById('topbar-login-btn');
+    const topUserPill = document.getElementById('topbar-user-pill');
+    const settingsLoginBtn = document.getElementById('settings-login-btn');
+    const settingsLogoutBtn = document.getElementById('settings-logout-btn');
+
+    [topSignInBtn, topLogInBtn, settingsLoginBtn].forEach((btn) => {
+      if (btn) {
+        btn.addEventListener('click', () => {
+          this.speech.stopListening();
+          this._startLoginFlow(() => this._enterMainApp());
+        });
+      }
+    });
+
+    if (topUserPill) {
+      topUserPill.addEventListener('click', () => {
+        this.ui.showScreen('settings-view');
+        this._setActiveNav('nav-settings');
+        this._populateSettingsForm();
       });
+    }
+
+    if (settingsLogoutBtn) {
+      settingsLogoutBtn.addEventListener('click', () => this._logout());
     }
 
     if (demoBtn && demoInput) {

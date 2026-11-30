@@ -1127,6 +1127,27 @@ html.dark-theme #mic-btn {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+@media (max-width: 679px) {
+  .dash-card {
+    padding: 14px !important;
+  }
+  .dash-card-value {
+    font-size: 20px !important;
+    word-break: break-word;
+  }
+  .dash-section {
+    padding: 12px !important;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  .dash-row {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
 }
 
 .dash-card:hover {

@@ -63,6 +63,18 @@
     </nav>
 
     <main id="main-content">
+      <!-- Top-Right Account / Auth Bar -->
+      <div id="top-auth-bar" class="top-auth-bar" aria-label="Account actions">
+        <div id="top-auth-logged-out" class="top-auth-actions">
+          <button type="button" id="topbar-signin-btn" class="bb-btn bb-btn-secondary bb-btn-sm top-auth-btn">Sign In</button>
+          <button type="button" id="topbar-login-btn" class="bb-btn bb-btn-primary bb-btn-sm top-auth-btn">Log In</button>
+        </div>
+        <button type="button" id="topbar-user-pill" class="top-user-pill hidden" aria-label="Signed in account">
+          <span id="topbar-user-avatar" class="top-user-avatar">U</span>
+          <span id="topbar-user-name" class="top-user-name">User</span>
+        </button>
+      </div>
+
       <!-- Mic View -->
       <section id="mic-view" aria-label="Voice Sales Entry">
         <p id="greeting" class="greeting-text">Tap the mic to speak. You're here to ready.</p>
@@ -183,6 +195,24 @@
           <h2><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg> Settings</h2>
         </div>
         <div class="settings-content">
+
+          <!-- Account -->
+          <div class="settings-card" id="settings-account-card">
+            <h3 class="settings-section-title">Account</h3>
+            <div class="settings-account-row">
+              <div class="settings-account-info">
+                <span id="settings-account-avatar" class="top-user-avatar">?</span>
+                <div>
+                  <div id="settings-account-name" class="settings-label">Not signed in</div>
+                  <div id="settings-account-phone" class="settings-desc">Sign in once to be remembered automatically</div>
+                </div>
+              </div>
+              <div class="settings-account-actions">
+                <button type="button" id="settings-login-btn" class="bb-btn bb-btn-primary bb-btn-sm">Sign In</button>
+                <button type="button" id="settings-logout-btn" class="bb-btn bb-btn-danger bb-btn-sm hidden">Logout</button>
+              </div>
+            </div>
+          </div>
 
           <!-- Appearance -->
           <div class="settings-card">

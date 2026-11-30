@@ -572,7 +572,7 @@ class SpeakDataUI {
     this._showElement(this._getEl(id));
   }
 
-  showLoginScreen(onLogin) {
+  showLoginScreen(onLogin, onCancel) {
     this._injectStyles();
     this.showScreen('login-screen');
     const container = this._getEl('login-screen');
@@ -728,6 +728,7 @@ class SpeakDataUI {
               </div>
               <div id="bb-login-error" class="bb-error-text" role="alert"></div>
               <button type="submit" class="bb-btn bb-btn-primary bb-btn-full bb-login-submit">Continue</button>
+              ${typeof onCancel === 'function' ? '<button type="button" id="bb-login-cancel" class="bb-btn bb-btn-secondary bb-btn-full" style="margin-top:8px;">Back to App</button>' : ''}
             </form>
           </div>
         </div>
@@ -738,6 +739,10 @@ class SpeakDataUI {
     const nameInput = container.querySelector('#bb-login-name');
     const phoneInput = container.querySelector('#bb-login-phone');
     const errorEl = container.querySelector('#bb-login-error');
+    const cancelBtn = container.querySelector('#bb-login-cancel');
+    if (cancelBtn && typeof onCancel === 'function') {
+      cancelBtn.addEventListener('click', () => onCancel());
+    }
 
     form.addEventListener('submit', (event) => {
       event.preventDefault();
