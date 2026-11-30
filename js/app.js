@@ -147,8 +147,8 @@ class SpeakDataApp {
 
   async _enterMainApp() {
     const greeting = document.getElementById('greeting');
-    if (greeting && this.currentUser) {
-      greeting.textContent = `Hi, ${this.currentUser.name}! Tap the mic and speak your sale.`;
+    if (greeting) {
+      greeting.textContent = "Tap the mic to speak. You're here to ready.";
     }
 
     this.ui.showScreen('mic-view');
@@ -171,7 +171,7 @@ class SpeakDataApp {
 
     this.ui.updateSalesList(this.todaySales);
     const grandTotal = this.todaySales.reduce((sum, s) => sum + (Number(s.total) || 0), 0);
-    this.ui.updateGrandTotal(grandTotal);
+    this.ui.updateGrandTotal(grandTotal, this.todaySales.length);
 
     const editView = document.getElementById('edit-view');
     if (editView && editView.style.display !== 'none' && !editView.classList.contains('hidden')) {
@@ -948,17 +948,32 @@ class SpeakDataApp {
     container.innerHTML = `
       <div class="dash-cards">
         <div class="dash-card dash-card-primary">
-          <div class="dash-card-label">Grand Total</div>
+          <div class="dash-card-top">
+            <span class="dash-card-label">Grand Total</span>
+            <span class="dash-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12"/><path d="M6 8h12"/><path d="m6 13 8.5 8"/><path d="M6 13h3"/><path d="M9 13c6.667 0 6.667-10 0-10"/></svg>
+            </span>
+          </div>
           <div class="dash-card-value">${formatINR(summary.grandTotal)}</div>
           <div class="dash-card-sub">${summary.saleCount} entries ${rangeLabel}</div>
         </div>
         <div class="dash-card dash-card-success">
-          <div class="dash-card-label">✅ Done</div>
+          <div class="dash-card-top">
+            <span class="dash-card-label">Collected</span>
+            <span class="dash-card-icon dash-icon-success" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+          </div>
           <div class="dash-card-value">${formatINR(summary.totalPaid)}</div>
           <div class="dash-card-sub">${paidPct}% of total</div>
         </div>
         <div class="dash-card dash-card-warning">
-          <div class="dash-card-label">⏳ Pending</div>
+          <div class="dash-card-top">
+            <span class="dash-card-label">Pending</span>
+            <span class="dash-card-icon dash-icon-warning" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </span>
+          </div>
           <div class="dash-card-value">${formatINR(summary.totalPending)}</div>
           <div class="dash-card-sub">${pendingPct}% of total</div>
         </div>
@@ -966,7 +981,7 @@ class SpeakDataApp {
 
       <div class="dash-progress-bar-wrap">
         <div class="dash-progress-labels">
-          <span>Done ${paidPct}%</span><span>Pending ${pendingPct}%</span>
+          <span>Collected ${paidPct}%</span><span>Pending ${pendingPct}%</span>
         </div>
         <div class="dash-progress-bar">
           <div class="dash-progress-fill dash-fill-paid" style="width:${paidPct}%"></div>
@@ -977,7 +992,7 @@ class SpeakDataApp {
       <div class="dash-sections-grid">
         ${pendingEntries.length > 0 ? `
         <div class="dash-section">
-          <h3 class="dash-section-title">⏳ Pending Udhar (${pendingEntries.length})</h3>
+          <h3 class="dash-section-title">Pending Dues (${pendingEntries.length})</h3>
           ${pendingEntries.map((entry) => `
             <div class="dash-row">
               <div class="dash-row-info">
@@ -985,14 +1000,14 @@ class SpeakDataApp {
                 <span class="dash-row-qty">${this.ui._escapeHtml(entry.item || 'Item')} × ${entry.quantity ?? 0}</span>
               </div>
               <span class="dash-row-amount">${formatINR(entry.total)}</span>
-              <button type="button" class="dash-mark-done-btn" data-mark-done="${this.ui._escapeHtml(entry.id)}">✓ Done</button>
+              <button type="button" class="dash-mark-done-btn" data-mark-done="${this.ui._escapeHtml(entry.id)}">Mark Done</button>
             </div>
           `).join('')}
         </div>` : ''}
 
         ${topItems.length > 0 ? `
         <div class="dash-section">
-          <h3 class="dash-section-title">🛒 Top Items</h3>
+          <h3 class="dash-section-title">Top Items</h3>
           ${topItems.map(([item, s]) => `
             <div class="dash-row">
               <span class="dash-row-label">${this.ui._escapeHtml(item)}</span>
@@ -1004,11 +1019,11 @@ class SpeakDataApp {
 
         ${topCustomers.length > 0 ? `
         <div class="dash-section">
-          <h3 class="dash-section-title">👥 Top Customers</h3>
+          <h3 class="dash-section-title">Top Customers</h3>
           ${topCustomers.map(([cust, s]) => `
             <div class="dash-row">
               <span class="dash-row-label">${this.ui._escapeHtml(cust)}</span>
-              <span class="dash-row-status ${s.pending > 0 ? 'pending' : 'paid'}">${s.pending > 0 ? '⏳ ' + formatINR(s.pending) + ' due' : '✅ Done'}</span>
+              <span class="dash-row-status ${s.pending > 0 ? 'pending' : 'paid'}">${s.pending > 0 ? formatINR(s.pending) + ' due' : 'Done'}</span>
               <span class="dash-row-amount">${formatINR(s.totalAmount)}</span>
             </div>
           `).join('')}

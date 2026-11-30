@@ -51,17 +51,17 @@ class SpeakDataUI {
         max-width: 480px;
         margin: 16px auto;
         font-family: system-ui, -apple-system, sans-serif;
-        color: var(--color-text, #0f172a);
+        color: var(--color-text, #141414);
       }
       .bb-title {
         font-size: 26px;
         font-weight: 700;
         margin: 0 0 6px 0;
-        color: var(--color-text, #0f172a);
+        color: var(--color-text, #141414);
       }
       .bb-subtitle {
         font-size: 16px;
-        color: var(--color-muted, #475569);
+        color: var(--color-muted, #3f3f46);
         margin: 0 0 20px 0;
       }
       .bb-form-group {
@@ -72,7 +72,7 @@ class SpeakDataUI {
         font-size: 16px;
         font-weight: 600;
         margin-bottom: 8px;
-        color: var(--color-text, #1e293b);
+        color: var(--color-text, #18181b);
       }
       .bb-input {
         width: 100%;
@@ -83,11 +83,11 @@ class SpeakDataUI {
         border-radius: 12px;
         box-sizing: border-box;
         background: var(--color-bg, #f8fafc);
-        color: var(--color-text, #0f172a);
+        color: var(--color-text, #141414);
       }
       .bb-input:focus {
         outline: none;
-        border-color: #2563eb;
+        border-color: #3f3f46;
         background: var(--color-card, #ffffff);
       }
       .bb-error-text {
@@ -127,7 +127,7 @@ class SpeakDataUI {
         border-radius: 10px;
       }
       .bb-btn-primary {
-        background: #2563eb;
+        background: #3f3f46;
         color: #ffffff;
       }
       .bb-btn-success {
@@ -135,7 +135,7 @@ class SpeakDataUI {
         color: #ffffff;
       }
       .bb-btn-warning {
-        background: #ea580c;
+        background: #52525b;
         color: #ffffff;
       }
       .bb-btn-danger {
@@ -144,7 +144,7 @@ class SpeakDataUI {
       }
       .bb-btn-secondary {
         background: var(--color-surface-subtle, #e2e8f0);
-        color: var(--color-text, #0f172a);
+        color: var(--color-text, #141414);
       }
       .bb-radio-group {
         display: flex;
@@ -164,16 +164,16 @@ class SpeakDataUI {
         font-weight: 600;
         cursor: pointer;
         background: var(--color-bg, #f8fafc);
-        color: var(--color-text, #0f172a);
+        color: var(--color-text, #141414);
       }
       .bb-radio-card input[type="radio"] {
         width: 22px;
         height: 22px;
       }
       .bb-radio-card.selected {
-        border-color: #2563eb;
-        background: var(--color-primary-light, #eff6ff);
-        color: var(--color-primary, #1d4ed8);
+        border-color: #3f3f46;
+        background: var(--color-primary-light, #27272a);
+        color: var(--color-primary, #e4e4e7);
       }
       #confirmation-card.bb-confirm-sheet {
         position: fixed;
@@ -198,7 +198,7 @@ class SpeakDataUI {
         font-size: 21px;
         line-height: 1.45;
         font-weight: 600;
-        color: var(--color-text, #0f172a);
+        color: var(--color-text, #141414);
         margin: 0 0 14px 0;
       }
       .bb-field-chips {
@@ -215,7 +215,7 @@ class SpeakDataUI {
         border-radius: 999px;
         border: 1px solid var(--color-border-strong, #cbd5e1);
         background: var(--color-surface-subtle, #f1f5f9);
-        color: var(--color-text, #334155);
+        color: var(--color-text, #27272a);
         cursor: pointer;
       }
       .bb-confirm-actions {
@@ -241,13 +241,13 @@ class SpeakDataUI {
       }
       #toast.bb-toast-success { background: #16a34a; }
       #toast.bb-toast-error { background: #dc2626; }
-      #toast.bb-toast-info { background: #2563eb; }
-      #toast.bb-toast-offline { background: #ea580c; }
+      #toast.bb-toast-info { background: #3f3f46; }
+      #toast.bb-toast-offline { background: #52525b; }
       .bb-empty-state {
         text-align: center;
         padding: 32px 16px;
         font-size: 18px;
-        color: var(--color-muted, #64748b);
+        color: var(--color-muted, #71717a);
         font-weight: 500;
       }
       .bb-sale-row {
@@ -269,12 +269,12 @@ class SpeakDataUI {
       .bb-sale-title {
         font-size: 18px;
         font-weight: 700;
-        color: var(--color-text, #0f172a);
+        color: var(--color-text, #141414);
         margin-bottom: 4px;
       }
       .bb-sale-meta {
         font-size: 15px;
-        color: var(--color-muted, #475569);
+        color: var(--color-muted, #3f3f46);
       }
       .bb-sale-right {
         text-align: right;
@@ -286,7 +286,7 @@ class SpeakDataUI {
       .bb-sale-total {
         font-size: 19px;
         font-weight: 700;
-        color: var(--color-text, #0f172a);
+        color: var(--color-text, #141414);
       }
       .bb-badge {
         display: inline-block;
@@ -301,12 +301,12 @@ class SpeakDataUI {
         color: #166534;
       }
       .bb-badge-pending {
-        background: #ffedd5;
-        color: #9a3412;
+        background: #e4e4e7;
+        color: #27272a;
       }
       .bb-badge-edited {
-        background: #dbeafe;
-        color: #1e40af;
+        background: #27272a;
+        color: #e4e4e7;
         margin-left: 6px;
       }
       .bb-table-wrap {
@@ -323,14 +323,14 @@ class SpeakDataUI {
         border-collapse: collapse;
         font-size: 16px;
         min-width: 720px;
-        color: var(--color-text, #0f172a);
+        color: var(--color-text, #141414);
       }
       .bb-table thead th {
         position: sticky;
         top: 0;
         z-index: 2;
         background: var(--color-surface-subtle, #f1f5f9);
-        color: var(--color-text, #0f172a);
+        color: var(--color-text, #141414);
         font-weight: 700;
         text-align: left;
         padding: 14px 12px;
@@ -341,17 +341,17 @@ class SpeakDataUI {
         padding: 10px 12px;
         border-bottom: 1px solid var(--color-border, #e2e8f0);
         vertical-align: middle;
-        color: var(--color-text, #0f172a);
+        color: var(--color-text, #141414);
       }
       .bb-table tfoot td {
         position: sticky;
         bottom: 0;
         background: var(--color-surface-subtle, #f8fafc);
-        color: var(--color-text, #0f172a);
+        color: var(--color-text, #141414);
         font-weight: 700;
         font-size: 18px;
         padding: 14px 12px;
-        border-top: 2px solid var(--color-border-strong, #94a3b8);
+        border-top: 2px solid var(--color-border-strong, #a1a1aa);
       }
       .bb-editable-btn {
         min-height: 48px;
@@ -359,10 +359,10 @@ class SpeakDataUI {
         padding: 6px 10px;
         font-size: 16px;
         font-weight: 600;
-        border: 1px dashed var(--color-border-strong, #94a3b8);
+        border: 1px dashed var(--color-border-strong, #a1a1aa);
         border-radius: 8px;
         background: var(--color-bg, #f8fafc);
-        color: var(--color-text, #0f172a);
+        color: var(--color-text, #141414);
         cursor: pointer;
         text-align: left;
       }
@@ -372,11 +372,11 @@ class SpeakDataUI {
         padding: 6px 8px;
         font-size: 17px;
         font-weight: 600;
-        border: 2px solid #2563eb;
+        border: 2px solid #3f3f46;
         border-radius: 8px;
         box-sizing: border-box;
         background: var(--color-bg, #f8fafc);
-        color: var(--color-text, #0f172a);
+        color: var(--color-text, #141414);
       }
       .bb-undo-bar {
         position: fixed;
@@ -386,7 +386,7 @@ class SpeakDataUI {
         z-index: 950;
         max-width: 520px;
         margin: 0 auto;
-        background: #0f172a;
+        background: #141414;
         color: #ffffff;
         padding: 12px 16px;
         border-radius: 16px;
@@ -410,7 +410,7 @@ class SpeakDataUI {
         width: 100%;
         max-width: 440px;
         background: var(--color-card, #ffffff);
-        color: var(--color-text, #0f172a);
+        color: var(--color-text, #141414);
         border-radius: 18px;
         padding: 22px;
         box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
@@ -418,7 +418,7 @@ class SpeakDataUI {
       .bb-modal-title {
         font-size: 21px;
         font-weight: 700;
-        color: var(--color-text, #0f172a);
+        color: var(--color-text, #141414);
         margin: 0 0 16px 0;
       }
       .bb-modal-actions {
@@ -581,63 +581,163 @@ class SpeakDataUI {
     }
 
     container.innerHTML = `
-      <div class="bb-card">
-        <h1 class="bb-title">SpeakData</h1>
-        <p class="bb-subtitle">Login with your phone number and 4-digit PIN.</p>
-        <form id="bb-login-form" novalidate>
-          <div class="bb-form-group">
-            <label class="bb-label" for="bb-login-name">Your Name (optional)</label>
-            <input
-              id="bb-login-name"
-              class="bb-input"
-              type="text"
-              placeholder="Enter your name"
-              autocomplete="name"
-            />
+      <div class="bb-login-split">
+        <div class="bb-login-hero">
+          <div class="bb-login-hero-bg" aria-hidden="true">
+            <svg class="bb-bg-waves" viewBox="0 0 600 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="300" cy="280" r="140" stroke="#F8CB46" stroke-opacity="0.06" stroke-width="1.5"/>
+              <circle cx="300" cy="280" r="200" stroke="#F8CB46" stroke-opacity="0.045" stroke-width="1.5" stroke-dasharray="8 8"/>
+              <circle cx="300" cy="280" r="260" stroke="#FFFFFF" stroke-opacity="0.035" stroke-width="1"/>
+              <path d="M40 460 Q 150 420, 260 460 T 480 460 T 600 460" stroke="#F8CB46" stroke-opacity="0.08" stroke-width="2" fill="none"/>
+              <path d="M0 490 Q 140 450, 280 490 T 560 490" stroke="#FFFFFF" stroke-opacity="0.05" stroke-width="1.5" fill="none"/>
+            </svg>
           </div>
-          <div class="bb-form-group">
-            <label class="bb-label" for="bb-login-phone">Phone Number</label>
-            <input
-              id="bb-login-phone"
-              class="bb-input"
-              type="tel"
-              inputmode="tel"
-              placeholder="10-digit phone number"
-              autocomplete="tel"
-              required
-            />
+
+          <div class="bb-login-hero-top">
+            <div class="bb-login-brand">
+              <span class="bb-login-brand-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+              </span>
+              <span class="bb-login-brand-text">Speak<span>Data</span></span>
+            </div>
+            <span class="bb-login-step-pill">Step 1 of 3 · Sign In</span>
           </div>
-          <div class="bb-form-group">
-            <label class="bb-label" for="bb-login-pin">4-Digit PIN</label>
-            <input
-              id="bb-login-pin"
-              class="bb-input"
-              type="number"
-              pattern="[0-9]*"
-              maxlength="4"
-              inputmode="numeric"
-              placeholder="4 digits"
-              required
-            />
+
+          <div class="bb-login-stage">
+            <div class="bb-login-vector" aria-hidden="true">
+              <svg viewBox="0 0 400 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="bbHeroCardGrad" x1="0" y1="0" x2="400" y2="260" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#1C1C20"/>
+                    <stop offset="100%" stop-color="#0D0D0F"/>
+                  </linearGradient>
+                  <radialGradient id="bbHeroGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#F8CB46" stop-opacity="0.28"/>
+                    <stop offset="100%" stop-color="#F8CB46" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <circle cx="200" cy="120" r="110" fill="url(#bbHeroGlow)"/>
+                <rect x="20" y="20" width="360" height="220" rx="18" fill="url(#bbHeroCardGrad)" stroke="#27272A" stroke-width="1.5"/>
+                <circle cx="42" cy="40" r="4" fill="#3F3F46"/>
+                <circle cx="56" cy="40" r="4" fill="#3F3F46"/>
+                <circle cx="70" cy="40" r="4" fill="#F8CB46"/>
+
+                <!-- Orbiting pulse rings -->
+                <circle cx="200" cy="116" r="56" stroke="#F8CB46" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="6 6"/>
+                <circle cx="200" cy="116" r="42" fill="#F8CB46"/>
+                <path d="M200 97a7 7 0 0 0-7 7v13a7 7 0 0 0 14 0v-13a7 7 0 0 0-7-7Zm13 20a13 13 0 0 1-26 0h-3.5a16.5 16.5 0 0 0 14.5 16.3V141h4v-7.7A16.5 16.5 0 0 0 216.5 117H213Z" fill="#000000"/>
+
+                <!-- Animated equalizer bars -->
+                <rect class="bb-vfx-bar bb-vfx-b1" x="64" y="104" width="5" height="24" rx="2.5" fill="#71717A"/>
+                <rect class="bb-vfx-bar bb-vfx-b2" x="76" y="94" width="5" height="44" rx="2.5" fill="#F8CB46"/>
+                <rect class="bb-vfx-bar bb-vfx-b3" x="88" y="86" width="5" height="60" rx="2.5" fill="#FFFFFF"/>
+                <rect class="bb-vfx-bar bb-vfx-b4" x="100" y="98" width="5" height="36" rx="2.5" fill="#F8CB46"/>
+                <rect class="bb-vfx-bar bb-vfx-b5" x="112" y="106" width="5" height="20" rx="2.5" fill="#71717A"/>
+
+                <rect class="bb-vfx-bar bb-vfx-b5" x="283" y="106" width="5" height="20" rx="2.5" fill="#71717A"/>
+                <rect class="bb-vfx-bar bb-vfx-b4" x="295" y="98" width="5" height="36" rx="2.5" fill="#F8CB46"/>
+                <rect class="bb-vfx-bar bb-vfx-b3" x="307" y="86" width="5" height="60" rx="2.5" fill="#FFFFFF"/>
+                <rect class="bb-vfx-bar bb-vfx-b2" x="319" y="94" width="5" height="44" rx="2.5" fill="#F8CB46"/>
+                <rect class="bb-vfx-bar bb-vfx-b1" x="331" y="104" width="5" height="24" rx="2.5" fill="#71717A"/>
+
+                <!-- Live parsed sale strip -->
+                <rect x="44" y="182" width="312" height="40" rx="10" fill="#09090B" stroke="#27272A" stroke-width="1"/>
+                <circle cx="62" cy="202" r="5" fill="#22C55E"/>
+                <rect x="76" y="196" width="112" height="12" rx="4" fill="#E4E4E7"/>
+                <rect x="196" y="198" width="44" height="8" rx="4" fill="#52525B"/>
+                <rect x="286" y="194" width="54" height="16" rx="6" fill="#F8CB46"/>
+              </svg>
+            </div>
+
+            <div class="bb-login-preview-pill">
+              <span class="bb-preview-speaking">
+                <span class="bb-preview-quote">“2 Inverter Stand sold to Ashok, ₹2,400”</span>
+              </span>
+              <span class="bb-preview-arrow">→</span>
+              <span class="bb-preview-badge">Logged</span>
+            </div>
           </div>
-          <div id="bb-login-error" class="bb-error-text" role="alert"></div>
-          <button type="submit" class="bb-btn bb-btn-primary bb-btn-full">Login</button>
-        </form>
+
+          <div class="bb-login-hero-bottom">
+            <div class="bb-login-hero-copy">
+              <h2>Log every sale with your voice.</h2>
+              <p>Sign in once to start recording sales, tracking totals, and sending instant Excel reports.</p>
+            </div>
+
+            <div class="bb-login-steps" aria-label="Onboarding steps">
+              <div class="bb-login-step active">
+                <span class="bb-step-num">01</span>
+                <span class="bb-step-label">Sign In</span>
+              </div>
+              <div class="bb-login-step">
+                <span class="bb-step-num">02</span>
+                <span class="bb-step-label">Setup</span>
+              </div>
+              <div class="bb-login-step">
+                <span class="bb-step-num">03</span>
+                <span class="bb-step-label">Speak &amp; Log</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bb-login-panel">
+          <div class="bb-login-panel-bg" aria-hidden="true">
+            <svg viewBox="0 0 420 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="320" cy="90" r="95" stroke="#F8CB46" stroke-opacity="0.07" stroke-width="1.5"/>
+              <circle cx="320" cy="90" r="145" stroke="#F8CB46" stroke-opacity="0.045" stroke-width="1" stroke-dasharray="6 8"/>
+              <path d="M292 78a6 6 0 0 0-6 6v10a6 6 0 0 0 12 0V84a6 6 0 0 0-6-6Zm10 16a10 10 0 0 1-20 0h-3a13 13 0 0 0 11.5 12.8V112h3v-5.2A13 13 0 0 0 305 94h-3Z" fill="#F8CB46" fill-opacity="0.1"/>
+              <rect x="34" y="340" width="4" height="20" rx="2" fill="#F8CB46" fill-opacity="0.18"/>
+              <rect x="44" y="330" width="4" height="40" rx="2" fill="#FFFFFF" fill-opacity="0.1"/>
+              <rect x="54" y="336" width="4" height="28" rx="2" fill="#F8CB46" fill-opacity="0.18"/>
+              <rect x="64" y="343" width="4" height="14" rx="2" fill="#71717A" fill-opacity="0.2"/>
+            </svg>
+          </div>
+          <div class="bb-login-form-wrap">
+            <div class="bb-login-mobile-brand">
+              <span class="bb-login-brand-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+              </span>
+              <span class="bb-login-brand-text">Speak<span>Data</span></span>
+            </div>
+            <h1 class="bb-login-heading">Sign in</h1>
+            <p class="bb-login-sub">Enter your name and phone number to continue.</p>
+            <form id="bb-login-form" novalidate>
+              <div class="bb-form-group">
+                <label class="bb-label" for="bb-login-name">Your Name</label>
+                <input
+                  id="bb-login-name"
+                  class="bb-input"
+                  type="text"
+                  placeholder="Enter your name"
+                  autocomplete="name"
+                  required
+                />
+              </div>
+              <div class="bb-form-group">
+                <label class="bb-label" for="bb-login-phone">Phone Number</label>
+                <input
+                  id="bb-login-phone"
+                  class="bb-input"
+                  type="tel"
+                  inputmode="tel"
+                  placeholder="10-digit phone number"
+                  autocomplete="tel"
+                  required
+                />
+              </div>
+              <div id="bb-login-error" class="bb-error-text" role="alert"></div>
+              <button type="submit" class="bb-btn bb-btn-primary bb-btn-full bb-login-submit">Continue</button>
+            </form>
+          </div>
+        </div>
       </div>
     `;
 
     const form = container.querySelector('#bb-login-form');
     const nameInput = container.querySelector('#bb-login-name');
     const phoneInput = container.querySelector('#bb-login-phone');
-    const pinInput = container.querySelector('#bb-login-pin');
     const errorEl = container.querySelector('#bb-login-error');
-
-    pinInput.addEventListener('input', () => {
-      const digitsOnly = String(pinInput.value || '').replace(/\D/g, '').slice(0, 4);
-      if (pinInput.value !== digitsOnly) {
-        pinInput.value = digitsOnly;
-      }
-    });
 
     form.addEventListener('submit', (event) => {
       event.preventDefault();
@@ -646,7 +746,12 @@ class SpeakDataUI {
       const name = nameInput.value.trim();
       const rawPhone = phoneInput.value.trim();
       const phoneDigits = rawPhone.replace(/\D/g, '');
-      const pin = String(pinInput.value || '').trim();
+
+      if (!name) {
+        errorEl.textContent = 'Please enter your name.';
+        nameInput.focus();
+        return;
+      }
 
       if (phoneDigits.length < 10) {
         errorEl.textContent = 'Please enter a valid 10-digit phone number.';
@@ -654,17 +759,11 @@ class SpeakDataUI {
         return;
       }
 
-      if (!/^\d{4}$/.test(pin)) {
-        errorEl.textContent = 'Please enter a 4-digit PIN.';
-        pinInput.focus();
-        return;
-      }
-
       if (typeof onLogin === 'function') {
         onLogin({
           name,
           phone: rawPhone,
-          pin
+          pin: ''
         });
       }
     });
@@ -820,7 +919,7 @@ class SpeakDataUI {
 
     card.className = 'bb-confirm-sheet';
     card.innerHTML = `
-      ${transcriptText ? `<div class="bb-confirm-transcript" style="font-size:14px; color:var(--color-muted, #475569); background:var(--color-surface-subtle, #F1F5F9); padding:8px 12px; border-radius:10px; margin-bottom:10px;"><strong>Heard:</strong> "${this._escapeHtml(transcriptText)}"</div>` : ''}
+      ${transcriptText ? `<div class="bb-confirm-transcript" style="font-size:14px; color:var(--color-muted, #3f3f46); background:var(--color-surface-subtle, #F1F5F9); padding:8px 12px; border-radius:10px; margin-bottom:10px;"><strong>Heard:</strong> "${this._escapeHtml(transcriptText)}"</div>` : ''}
       <p class="bb-confirm-summary">${this._escapeHtml(summaryText)}</p>
       <div class="bb-field-chips">
         <button type="button" class="bb-chip-btn" data-field="item">Edit Item</button>
@@ -953,12 +1052,17 @@ class SpeakDataUI {
       .join('');
   }
 
-  updateGrandTotal(total) {
+  updateGrandTotal(total, count) {
     const el = this._getEl('grand-total');
-    if (!el) {
-      return;
+    if (el) {
+      el.textContent = this.formatCurrency(total ?? 0);
     }
-    el.textContent = this.formatCurrency(total ?? 0);
+    if (typeof count === 'number') {
+      const countEl = this._getEl('sales-count');
+      if (countEl) {
+        countEl.textContent = String(count);
+      }
+    }
   }
 
   showWaveform(canvas, analyserData) {
@@ -1004,40 +1108,35 @@ class SpeakDataUI {
     this._wavePhase = (this._wavePhase || 0) + 0.14 + this._waveAmp * 0.12;
 
     const isDark = typeof document !== 'undefined' && document.documentElement.classList.contains('dark-theme');
-    const baseRgb = isDark ? '148, 163, 184' : '100, 116, 139';
+    const barRgb = isDark ? '255, 255, 255' : '0, 0, 0';
     const midY = cssH / 2;
-    const maxAmp = (cssH / 2) - 8;
+    const maxHalfH = (cssH / 2) - 6;
 
-    const drawWave = (freq, phaseOffset, ampScale, lineWidth, alpha) => {
+    // Wispr Flow-style black-and-white vertical waving bars
+    const barCount = 29;
+    const barWidth = 3.5;
+    const gap = 5.5;
+    const totalW = barCount * barWidth + (barCount - 1) * gap;
+    const startX = (cssW - totalW) / 2;
+
+    for (let i = 0; i < barCount; i++) {
+      const t = i / (barCount - 1);
+      const envelope = Math.pow(Math.sin(Math.PI * t), 1.3);
+      const wave = 0.5 + 0.5 * Math.sin(this._wavePhase * 1.35 + i * 0.55);
+      const barH = Math.max(4, (4 + maxHalfH * 2 * this._waveAmp * (0.35 + 0.65 * wave)) * envelope);
+      const x = startX + i * (barWidth + gap);
+      const y = midY - barH / 2;
+      const alpha = 0.35 + 0.65 * envelope;
+
+      ctx.fillStyle = `rgba(${barRgb}, ${alpha.toFixed(2)})`;
       ctx.beginPath();
-      ctx.strokeStyle = `rgba(${baseRgb}, ${alpha})`;
-      ctx.lineWidth = lineWidth;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-
-      const steps = 64;
-      for (let i = 0; i <= steps; i++) {
-        const t = i / steps;
-        const x = t * cssW;
-        // Smooth Hann-like envelope so wave tapers cleanly at both ends
-        const envelope = Math.pow(Math.sin(Math.PI * t), 1.6);
-        const y =
-          midY +
-          Math.sin(t * Math.PI * freq + this._wavePhase + phaseOffset) *
-            envelope *
-            maxAmp *
-            this._waveAmp *
-            ampScale;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+      if (typeof ctx.roundRect === 'function') {
+        ctx.roundRect(x, y, barWidth, barH, 2);
+      } else {
+        ctx.rect(x, y, barWidth, barH);
       }
-      ctx.stroke();
-    };
-
-    // Three minimalistic monochrome gray Wispr Flow-style wavy ribbons
-    drawWave(4.5, 0, 0.95, 2, 0.88);
-    drawWave(6.5, 1.4, 0.65, 1.4, 0.48);
-    drawWave(3.0, 2.7, 0.45, 1.1, 0.24);
+      ctx.fill();
+    }
 
     ctx.restore();
   }
@@ -1061,7 +1160,7 @@ class SpeakDataUI {
     modal.innerHTML = `
       <div class="bb-modal-box">
         <h2 class="bb-modal-title">Delete Sale?</h2>
-        <p style="font-size:18px; color:#334155; margin:0 0 18px 0;">
+        <p style="font-size:18px; color:#27272a; margin:0 0 18px 0;">
           Delete #${serial} (${item}, ${total})?
         </p>
         <div class="bb-modal-actions">

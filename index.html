@@ -8,7 +8,7 @@
   <title>Speak Data - Voice Sales Logger</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Biryani:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="stylesheet" href="css/shadcn-theme.css" />
@@ -63,24 +63,9 @@
     </nav>
 
     <main id="main-content">
-      <header class="app-topbar">
-        <div class="app-brand">
-          <span class="app-brand-logo" aria-hidden="true">
-            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-          </span>
-          <span class="app-brand-name">Speak Data</span>
-          <span class="app-brand-badge">v2</span>
-        </div>
-        <div class="topbar-actions">
-          <button type="button" id="topbar-theme-btn" class="topbar-icon-btn" aria-label="Toggle dark mode" title="Toggle Dark/Light Theme">
-            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-          </button>
-        </div>
-      </header>
-
       <!-- Mic View -->
       <section id="mic-view" aria-label="Voice Sales Entry">
-        <p id="greeting" class="greeting-text">Hi! Tap the mic and speak your sale.</p>
+        <p id="greeting" class="greeting-text">Tap the mic to speak. You're here to ready.</p>
 
         <div class="voice-hero-card">
           <div class="mic-stage">
@@ -97,19 +82,25 @@
 
         <div id="transcript" class="transcript-box hidden" aria-live="polite"></div>
 
+        <div class="mic-summary" aria-label="Today's Summary">
+          <div class="mic-summary-item">
+            <strong id="grand-total" class="mic-summary-num">₹0</strong>
+            <span class="mic-summary-label">Today's Total</span>
+          </div>
+          <div class="mic-summary-item">
+            <strong id="sales-count" class="mic-summary-num">0</strong>
+            <span class="mic-summary-label">Sales</span>
+          </div>
+        </div>
+
         <div class="sales-section-header">
           <h2>Today's Sales <span id="mic-today-date" class="mic-date-pill"></span></h2>
-          <button type="button" id="send-report-btn" class="bb-btn bb-btn-success" aria-label="Send daily report">
+          <button type="button" id="send-report-btn" class="bb-btn bb-btn-secondary bb-btn-sm bb-send-report-btn" aria-label="Send daily report">
             <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Send Report
           </button>
         </div>
 
         <div id="sales-list" aria-live="polite"></div>
-
-        <div id="grand-total-bar">
-          <span>Today's Total</span>
-          <strong id="grand-total">₹0</strong>
-        </div>
       </section>
 
       <!-- Dashboard View -->
@@ -125,7 +116,7 @@
               <option value="date">Pick Date</option>
             </select>
             <input type="date" id="dash-date-picker" class="bb-filter-date" aria-label="Pick dashboard date" />
-            <button type="button" id="dashboard-send-report-btn" class="bb-btn bb-btn-success bb-btn-sm">
+            <button type="button" id="dashboard-send-report-btn" class="bb-btn bb-btn-secondary bb-btn-sm bb-send-report-btn">
               <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Send Report
             </button>
           </div>
@@ -139,10 +130,7 @@
           <div class="edit-title-row">
             <h2><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Sales Ledger</h2>
             <div class="edit-header-actions">
-              <button type="button" id="edit-voice-btn" class="bb-btn bb-btn-primary bb-btn-sm" aria-label="Voice edit a row">
-                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg> Voice Edit
-              </button>
-              <button type="button" id="edit-send-report-btn" class="bb-btn bb-btn-success bb-btn-sm" aria-label="Send daily report">
+              <button type="button" id="edit-send-report-btn" class="bb-btn bb-btn-secondary bb-btn-sm bb-send-report-btn" aria-label="Send daily report">
                 <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Send Report
               </button>
             </div>
