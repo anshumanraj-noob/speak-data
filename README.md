@@ -49,6 +49,18 @@ Street vendors, field sales agents, and small-business owners in India lose trac
 
 ---
 
+## 🧪 Testing & Voice AI Setup
+
+1. Open the app in Chrome (mobile or desktop).
+2. You can test immediately using the built-in **Simulator** or **Browser Built-in** speech.
+3. For **Groq Whisper AI** voice recognition & smart Hinglish/multilingual parsing:
+   - Open **Settings (⚙️)** in the top bar.
+   - Under **Speech Engine**, keep `Auto (Whisper if key set, else Browser)` or select `Whisper AI — Groq`.
+   - Paste a free Groq API key (from [console.groq.com](https://console.groq.com), starts with `gsk_...`) into **Whisper API Key (Groq / OpenAI)** (for hackathon judges, use the test key provided in the submission notes).
+   - Save Settings and tap the **Mic** button to speak (e.g., *"15 inverter stand bika, 1000 each, Nirmal Furniture ko, payment pending"*).
+
+---
+
 ## 🐳 Run with Docker
 
 ### Option 1: Docker Compose (Recommended)
