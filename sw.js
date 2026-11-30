@@ -1,9 +1,10 @@
-const CACHE_NAME = 'speak-data-v25';
+const CACHE_NAME = 'speak-data-v26';
 
 const APP_ASSETS = [
   './',
   './index.html',
   './css/styles.css',
+  './css/shadcn-theme.css',
   './js/app.js',
   './js/storage.js',
   './js/speech.js',
